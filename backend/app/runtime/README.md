@@ -10,18 +10,4 @@
 - Collect execution outputs (including Moore `initial_output`) and report compile or runtime failures clearly.
 - Compare generated-program outputs against reference outputs from `fsm_core`.
 
-## Public Interface (DRAFT — Target Sign-Off: 9 Dec 2026)
-
-See `docs/c-runtime-protocol.md` for the proposed stdin/stdout protocol and wrapper behavior:
-
-- `run_c_program(c_source: str, machine: dict, tests: list[dict]) -> dict`
-- `run_python_program(python_source: str, machine: dict, tests: list[dict]) -> dict`
-- `compare_outputs(expected: dict, actual: dict) -> bool`
-
-## Running Tests
-
-From `backend/`:
-
-```bash
-pytest tests/test_runtime.py
-```
+See [docs/c-runtime-protocol.md](../../../docs/c-runtime-protocol.md) for the draft execution and reset protocol.

@@ -2,11 +2,11 @@
 
 > **Status:** **DRAFT for Team Review** (Target Sign-Off: **8–9 December 2026** per [Team Plan](../Documentation/Mealy_Moore_Machine_Studio_Team_Plan.docx), Sections 4.3–4.4)
 >
-> All HTTP endpoints use JSON request and response bodies. Currently only `GET /api/health` is active; operation routes return `501 Not Implemented` until the underlying module is integrated.
+> All HTTP endpoints use JSON request and response bodies. This document defines the planned API contract before implementation begins.
 
 ---
 
-## 1. Health Endpoint (Implemented)
+## 1. Health Endpoint (Planned)
 
 ### `GET /api/health`
 
@@ -52,7 +52,7 @@ Response (`200 OK` — **DRAFT**):
 }
 ```
 
-> **Note for team approval:** Confirm whether `errors` and `warnings` should be structured objects (`code`, `message`, `location`) as drafted in `backend/app/models/fsm.py` or plain strings.
+> **Note for team approval:** Confirm whether `errors` and `warnings` should be structured objects (`code`, `message`, `location`) as shown above or plain strings.
 
 ---
 

@@ -7,7 +7,7 @@ Welcome to **Mealy/Moore Machine Studio**! This guide is written so that everyon
 ## 1. Golden Rules
 
 1. **Never push directly to `main`.** The `main` branch must always stay clean, runnable, and integrated.
-2. **Work inside your assigned folder.** See the [Team Responsibilities](README.md#15-team-responsibilities) table in `README.md` and [Documentation/Mealy_Moore_Machine_Studio_Team_Plan.docx](Documentation/Mealy_Moore_Machine_Studio_Team_Plan.docx).
+2. **Work inside your assigned folder.** See the [Team Responsibilities](README.md#12-team-responsibilities) table in `README.md` and [Documentation/Mealy_Moore_Machine_Studio_Team_Plan.docx](Documentation/Mealy_Moore_Machine_Studio_Team_Plan.docx).
 3. **Do not change shared interfaces silently.** If you need to change the FSM JSON schema, an API endpoint, or a public Python function signature, talk to Dawar and the team first and update the draft specs in `docs/`.
 4. **Test before you open a Pull Request.** Make sure your module's tests pass and the app still starts locally.
 

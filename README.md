@@ -27,11 +27,11 @@ In Theory of Automata and embedded systems courses, students often study Mealy/M
 
 ## 3. Planned Features
 
-> **Status note:** This repository is currently at the **initial architecture and development environment setup** stage. Features below are explicitly labeled with their current status.
+> **Status note:** This repository currently contains the **project folder structure, documentation, and draft shared contracts only** — no application code has been written yet.
 
 | Category | Feature | Status |
 | --- | --- | --- |
-| **Setup & Contracts** | Repository structure, dev environments, `GET /api/health`, draft JSON & API contracts, sample fixtures | **Implemented** |
+| **Repo & Contracts** | Repository folder structure, module READMEs, draft JSON/API/runtime specs, starter JSON examples | **Ready** |
 | **Graphical Editor** | Visual React Flow canvas to create/edit states, transitions, Mealy/Moore outputs, save/load JSON | **Planned** |
 | **FSM Validation** | Structural validation, determinism check, completeness check | **Planned** |
 | **FSM Simulation** | Step/sequence simulation following the shared Mealy/Moore output convention | **Planned** |
@@ -44,7 +44,7 @@ In Theory of Automata and embedded systems courses, students often study Mealy/M
 
 ---
 
-## 4. Technology Stack
+## 4. Planned Technology Stack
 
 | Layer | Technology | Purpose |
 | --- | --- | --- |
@@ -54,7 +54,7 @@ In Theory of Automata and embedded systems courses, students often study Mealy/M
 | **Code Generation** | Python → C & Python | Switch-based C, table-based C, and Python code generators |
 | **Conformance & Runtime** | Python, GCC/Clang (desktop C harness) | W/Wp/random test generation, mutant testing, C compilation & execution |
 | **Data Exchange** | JSON | Shared FSM schema and API payloads |
-| **Testing** | pytest (backend), TypeScript/Vite build (frontend) | Automated unit and integration tests |
+| **Testing** | pytest (backend), TypeScript/Vite (frontend) | Automated unit and integration tests |
 
 ---
 
@@ -65,7 +65,7 @@ The application keeps the frontend and backend strictly separated and communicat
 ```text
 +-----------------------------------+        HTTP / JSON        +-----------------------------------+
 |      Frontend (React + Vite)      | <-----------------------> |     Backend API (FastAPI)         |
-|  - React Flow graphical editor    |   VITE_API_BASE_URL       |  - /api/health                    |
+|  - React Flow graphical editor    |                           |  - /api/health                    |
 |  - Save / Load FSM JSON           |                           |  - /api/machines/*                |
 |  - Simulation / Codegen / Test UI |                           |  - /api/codegen                   |
 +-----------------------------------+                           |  - /api/tests/*                   |
@@ -80,7 +80,7 @@ The application keeps the frontend and backend strictly separated and communicat
                                     +------------+     +------------+     +---------------+    +-------------+
 ```
 
-- **Frontend** (`frontend/`) never re-implements FSM math; it edits the shared JSON model and calls the FastAPI backend.
+- **Frontend** (`frontend/`) does not re-implement FSM algorithms; it edits the shared JSON model and calls the FastAPI backend.
 - **Backend API** (`backend/app/api/`) validates HTTP payloads via Pydantic (`backend/app/models/`) and delegates to pure Python packages (`fsm_core`, `codegen`, `conformance`, `runtime`).
 - **Desktop C Harness** (`backend/app/runtime/`) compiles generated C code locally with GCC/Clang for repeatable automated conformance testing without requiring physical Arduino hardware.
 
@@ -95,32 +95,23 @@ mealy-moore-studio/
 │   └── Mealy_Moore_Machine_Studio_Team_Plan.docx
 │
 ├── frontend/                      # React + TypeScript + Vite + React Flow UI (Rubab)
-│   ├── public/                    # Static assets
+│   ├── public/                    # Static public assets
 │   ├── src/
-│   │   ├── components/            # Reusable UI and canvas components
-│   │   ├── pages/                 # Application views / landing page
+│   │   ├── components/            # Reusable UI and React Flow canvas components
+│   │   ├── pages/                 # Application views
 │   │   ├── services/              # Backend HTTP API client
-│   │   ├── types/                 # Shared TypeScript interfaces (DRAFT)
-│   │   ├── App.tsx                # Root React component
-│   │   └── main.tsx               # Vite entry point
-│   ├── .env.example               # Frontend environment variable template
-│   ├── index.html
-│   ├── package.json
-│   ├── tsconfig.json
-│   ├── vite.config.ts
+│   │   └── types/                 # Shared TypeScript interfaces
 │   └── README.md
 │
 ├── backend/                       # FastAPI backend & Python packages
 │   ├── app/
-│   │   ├── main.py                # FastAPI entrypoint & CORS setup
 │   │   ├── api/                   # Route handlers (Dawar)
-│   │   ├── models/                # Pydantic schemas & API contracts (DRAFT)
+│   │   ├── models/                # Shared Pydantic schemas (Dawar)
 │   │   ├── fsm_core/              # FSM data structures & algorithms (Minahil)
 │   │   ├── codegen/               # C (switch/table) & Python generators (Dawar)
 │   │   ├── conformance/           # W, Wp, random, and mutant testing (Talha)
 │   │   └── runtime/               # C/Python execution & comparison harness (Dawar)
 │   ├── tests/                     # Backend unit & API tests (organized by module)
-│   ├── pyproject.toml             # Python dependencies and pytest configuration
 │   └── README.md
 │
 ├── examples/                      # Sample & controller FSM JSON files (Qadeer)
@@ -146,117 +137,38 @@ mealy-moore-studio/
 
 ## 7. Prerequisites
 
-Install the following tools on your development machine:
+Team members will need the following tools installed locally when implementing their modules:
 
 - **Git** (`git --version`)
 - **Python 3.11+** (`python3 --version`) with `venv` and `pip`
 - **Node.js 18+ (LTS recommended) and npm** (`node --version`, `npm --version`)
-- **GCC or Clang** (`gcc --version`) — needed later for compiling generated C programs in `runtime/`
+- **GCC or Clang** (`gcc --version`) — needed for compiling generated C programs in `backend/app/runtime/`
 
 ---
 
-## 8. Installation Instructions
+## 8. Getting Started
 
-### 1. Clone the repository
+Clone the repository and create your own feature branch before adding code to your assigned folder:
 
 ```bash
-git clone https://github.com/<your-username>/mealy-moore-studio.git
+git clone https://github.com/JesterGDev/mealy-moore-studio.git
 cd mealy-moore-studio
+git checkout -b feature/<your-module-name>
 ```
 
-### 2. Backend setup (Python virtual environment)
-
-```bash
-cd backend
-python3 -m venv .venv
-source .venv/bin/activate        # On Windows PowerShell: .venv\Scripts\Activate.ps1
-pip install --upgrade pip
-pip install -e ".[dev]"
-```
-
-### 3. Frontend setup (Node.js)
-
-Open a new terminal in the repository root:
-
-```bash
-cd frontend
-cp .env.example .env
-npm install
-```
+Module setup instructions (`requirements.txt` / `pyproject.toml`, `package.json`, run commands, and test commands) will be added to [backend/README.md](backend/README.md) and [frontend/README.md](frontend/README.md) as each module is initialized by its owner.
 
 ---
 
-## 9. Running the Backend
+## 9. How Frontend and Backend Will Communicate
 
-From the `backend/` folder with your virtual environment activated:
-
-```bash
-source .venv/bin/activate
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
-```
-
-Verify the backend health endpoint in your browser or terminal:
-
-```bash
-curl http://127.0.0.1:8000/api/health
-```
-
-Expected response:
-
-```json
-{"status":"ok","service":"mealy-moore-studio-api","version":"0.1.0"}
-```
-
-Interactive FastAPI Swagger docs are available at `http://127.0.0.1:8000/docs`.
+1. The React frontend (`frontend/src/services/`) will send HTTP JSON requests to the FastAPI backend (`backend/app/api/`).
+2. Both sides follow the shared FSM schema ([docs/fsm-json-schema.md](docs/fsm-json-schema.md)) and REST API contract ([docs/api-contract.md](docs/api-contract.md)).
+3. Any change to shared JSON fields, endpoint paths, or payload formats must be coordinated with the whole team before merging.
 
 ---
 
-## 10. Running the Frontend
-
-From the `frontend/` folder:
-
-```bash
-npm run dev
-```
-
-Vite will print the local URL (typically `http://localhost:5173`). Make sure `frontend/.env` contains:
-
-```env
-VITE_API_BASE_URL=http://127.0.0.1:8000
-```
-
----
-
-## 11. Running Tests
-
-### Backend tests (`pytest`)
-
-From the `backend/` folder with `.venv` activated:
-
-```bash
-pytest
-```
-
-### Frontend type-check and build check
-
-From the `frontend/` folder:
-
-```bash
-npm run build
-```
-
----
-
-## 12. How Frontend and Backend Communicate
-
-1. The frontend reads the backend URL from `VITE_API_BASE_URL` (default `http://127.0.0.1:8000`) inside `frontend/src/services/api.ts`.
-2. FastAPI enables CORS for local Vite origins (`http://localhost:5173` and `http://127.0.0.1:5173`).
-3. Both sides exchange JSON matching the shared FSM schema ([docs/fsm-json-schema.md](docs/fsm-json-schema.md)) and REST API contract ([docs/api-contract.md](docs/api-contract.md)).
-4. While backend operations are under development, placeholder routes return HTTP `501 Not Implemented` with a descriptive message rather than fake algorithm output.
-
----
-
-## 13. FSM JSON Format (Illustrative Example)
+## 10. FSM JSON Format (Illustrative Example)
 
 Full specification and validation rules are documented in [docs/fsm-json-schema.md](docs/fsm-json-schema.md).
 
@@ -294,7 +206,7 @@ For `"type": "moore"`, each entry in `"states"` includes an `"output"` field and
 
 ---
 
-## 14. Development Workflow
+## 11. Development Workflow
 
 1. Pull the latest `main` branch and create a feature branch (`feature/<module>`, `fix/<issue>`, or `docs/<topic>`).
 2. Work only inside your assigned directory; use sample JSON or mocks if an upstream dependency is still in progress.
@@ -305,7 +217,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for copy-paste Git commands.
 
 ---
 
-## 15. Team Responsibilities
+## 12. Team Responsibilities
 
 | Member | Assigned Area / Folder(s) | Key Responsibilities |
 | --- | --- | --- |
@@ -317,16 +229,14 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for copy-paste Git commands.
 
 ---
 
-## 16. Current Development Status
+## 13. Current Development Status
 
-- **Phase:** Initial Repository & Environment Setup
-- **Completed:**
-  - Modular folder structure for frontend, backend, examples, docs, and tests
-  - Backend FastAPI skeleton (`GET /api/health` + `501` placeholder routes) and Pydantic DRAFT models
-  - Module placeholder files with documented public interfaces (`fsm_core`, `codegen`, `conformance`, `runtime`)
-  - Frontend React + TypeScript + Vite + React Flow skeleton with landing page and API service structure
+- **Phase:** Repository & Folder Structure Setup (Pre-Implementation)
+- **Ready:**
+  - Modular folder structure for `frontend/`, `backend/`, `examples/`, `docs/`, and `tests/`
+  - Module READMEs explaining ownership and planned interfaces
   - Draft interface specifications (`docs/fsm-json-schema.md`, `docs/api-contract.md`, `docs/c-runtime-protocol.md`)
-  - Initial Mealy and Moore sample JSON files in `examples/`
+  - Initial Mealy and Moore sample JSON fixtures in `examples/`
 - **Next Milestones (per Team Plan):**
   - **7 Dec 2026:** Team review and sign-off on FSM JSON Schema v1
   - **8–9 Dec 2026:** Finalize API contract, public Python function signatures, and C runner protocol
@@ -336,7 +246,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for copy-paste Git commands.
 
 ---
 
-## 17. Project Evaluation Scope
+## 14. Project Evaluation Scope
 
 Once modules are implemented, the team will record measured results (no estimated values) across six controller examples:
 
@@ -349,7 +259,7 @@ Once modules are implemented, the team will record measured results (no estimate
 
 ---
 
-## 18. Contributors
+## 15. Contributors
 
 - **Dawar Shaheer** — Project Manager / Architecture / Backend API & Codegen
 - **Minahil Saeed** — FSM Core Algorithms

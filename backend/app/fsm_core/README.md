@@ -11,20 +11,10 @@
 - State minimization using partition refinement, reporting state counts before and after.
 - Synchronous composition of compatible FSMs (or clear incompatibility errors).
 
-## Public Interface (DRAFT — Target Sign-Off: 9 Dec 2026)
+## Planned Public Functions (Target Sign-Off: 9 Dec 2026)
 
-All public functions live in `app.fsm_core` and accept/return JSON-compatible dictionaries matching `docs/fsm-json-schema.md`:
-
-- `validate_machine(machine: dict) -> dict`
-- `simulate_machine(machine: dict, inputs: list[str]) -> dict`
-- `minimize_machine(machine: dict) -> dict`
-- `convert_machine(machine: dict, target_type: str) -> dict`
-- `compose_machines(machine_a: dict, machine_b: dict) -> dict`
-
-## Running Tests
-
-From `backend/`:
-
-```bash
-pytest tests/test_fsm_core.py
-```
+- `validate_machine(machine)`
+- `simulate_machine(machine, inputs)`
+- `minimize_machine(machine)`
+- `convert_machine(machine, target_type)`
+- `compose_machines(machine_a, machine_b)`
