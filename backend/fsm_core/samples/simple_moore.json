@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "name": "Simple Moore Example",
+  "type": "moore",
+  "inputs": ["start", "stop"],
+  "outputs": ["idle", "running"],
+  "states": [
+    {"id": "S0", "name": "Idle", "output": "idle"},
+    {"id": "S1", "name": "Running", "output": "running"}
+  ],
+  "initial_state": "S0",
+  "transitions": [
+    {"from": "S0", "input": "start", "to": "S1"},
+    {"from": "S0", "input": "stop", "to": "S0"},
+    {"from": "S1", "input": "start", "to": "S1"},
+    {"from": "S1", "input": "stop", "to": "S0"}
+  ]
+}
