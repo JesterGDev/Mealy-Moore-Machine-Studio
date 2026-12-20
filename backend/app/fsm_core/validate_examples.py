@@ -1,8 +1,11 @@
-"""Validate every machine JSON file in a folder.
+"""Validate every machine JSON file under a folder (recursively).
 
 Usage (from the ``backend`` folder):
-    python -m fsm_core.validate_examples ../examples
-Exit status is 1 if any file is invalid, 0 otherwise.
+    python -m app.fsm_core.validate_examples ../examples
+
+Subfolders (for example ``mealy/`` and ``moore/``) are scanned too. Trace files
+named ``*.traces.json`` are expected-output data, not machines, and are skipped.
+Exit status is 1 if any file is invalid or no machine file is found, else 0.
 """
 
 import json
@@ -12,26 +15,41 @@ from pathlib import Path
 from .minimization import minimize_machine
 from .validation import validate_machine
 
+TRACE_SUFFIX = ".traces.json"
+
+
+def find_machine_files(folder):
+    """Return all .json files under ``folder`` except ``*.traces.json``, sorted."""
+    return sorted(
+        p
+        for p in Path(folder).rglob("*.json")
+        if p.is_file() and not p.name.lower().endswith(TRACE_SUFFIX)
+    )
+
 
 def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
     folder = Path(args[0]) if args else Path("examples")
-    files = sorted(folder.glob("*.json"))
+    if not folder.is_dir():
+        print(f"Folder not found: {folder}")
+        return 1
+    files = find_machine_files(folder)
     if not files:
-        print(f"No .json files found in {folder}")
+        print(f"No machine .json files found under {folder}")
         return 1
     failed = 0
     for path in files:
+        name = path.relative_to(folder).as_posix()
         try:
             machine = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError) as exc:
-            print(f"[INVALID] {path.name}: cannot read JSON ({exc})")
+            print(f"[INVALID] {name}: cannot read JSON ({exc})")
             failed += 1
             continue
         report = validate_machine(machine)
         status = "OK" if report["valid"] else "INVALID"
         print(
-            f"[{status}] {path.name}: deterministic={report['deterministic']} "
+            f"[{status}] {name}: deterministic={report['deterministic']} "
             f"complete={report['complete']}"
         )
         for msg in report["errors"]:
@@ -46,6 +64,7 @@ def main(argv=None):
             )
         else:
             failed += 1
+    print(f"\nChecked {len(files)} file(s); {failed} invalid.")
     return 1 if failed else 0
 
 
