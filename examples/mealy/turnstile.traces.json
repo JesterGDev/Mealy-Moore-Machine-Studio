@@ -1,0 +1,52 @@
+{
+  "machine": "Turnstile",
+  "type": "mealy",
+  "tests": [
+    {
+      "id": "T001",
+      "inputs": [
+        "coin",
+        "push"
+      ],
+      "expected": {
+        "initial_output": null,
+        "outputs": [
+          "unlock",
+          "pass"
+        ]
+      }
+    },
+    {
+      "id": "T002",
+      "inputs": [
+        "push",
+        "coin"
+      ],
+      "expected": {
+        "initial_output": null,
+        "outputs": [
+          "blocked",
+          "unlock"
+        ]
+      }
+    },
+    {
+      "id": "T003",
+      "inputs": [
+        "coin",
+        "coin",
+        "push",
+        "push"
+      ],
+      "expected": {
+        "initial_output": null,
+        "outputs": [
+          "unlock",
+          "refund",
+          "pass",
+          "blocked"
+        ]
+      }
+    }
+  ]
+}

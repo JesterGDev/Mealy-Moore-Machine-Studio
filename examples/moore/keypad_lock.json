@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "name": "Keypad Lock (code 1-2)",
+  "type": "moore",
+  "inputs": [
+    "key1",
+    "key2"
+  ],
+  "outputs": [
+    "locked",
+    "unlocked"
+  ],
+  "states": [
+    {
+      "id": "S0",
+      "name": "Locked",
+      "output": "locked"
+    },
+    {
+      "id": "S1",
+      "name": "Got 1",
+      "output": "locked"
+    },
+    {
+      "id": "S2",
+      "name": "Unlocked",
+      "output": "unlocked"
+    }
+  ],
+  "initial_state": "S0",
+  "transitions": [
+    {
+      "from": "S0",
+      "input": "key1",
+      "to": "S1"
+    },
+    {
+      "from": "S0",
+      "input": "key2",
+      "to": "S0"
+    },
+    {
+      "from": "S1",
+      "input": "key1",
+      "to": "S1"
+    },
+    {
+      "from": "S1",
+      "input": "key2",
+      "to": "S2"
+    },
+    {
+      "from": "S2",
+      "input": "key1",
+      "to": "S0"
+    },
+    {
+      "from": "S2",
+      "input": "key2",
+      "to": "S0"
+    }
+  ]
+}

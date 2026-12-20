@@ -1,0 +1,60 @@
+{
+  "machine": "Keypad Lock (code 1-2)",
+  "type": "moore",
+  "tests": [
+    {
+      "id": "T001",
+      "inputs": [
+        "key1",
+        "key2",
+        "key1"
+      ],
+      "expected": {
+        "initial_output": "locked",
+        "outputs": [
+          "locked",
+          "unlocked",
+          "locked"
+        ]
+      }
+    },
+    {
+      "id": "T002",
+      "inputs": [
+        "key2",
+        "key1",
+        "key1",
+        "key2"
+      ],
+      "expected": {
+        "initial_output": "locked",
+        "outputs": [
+          "locked",
+          "locked",
+          "locked",
+          "unlocked"
+        ]
+      }
+    },
+    {
+      "id": "T003",
+      "inputs": [
+        "key1",
+        "key2",
+        "key2",
+        "key1",
+        "key2"
+      ],
+      "expected": {
+        "initial_output": "locked",
+        "outputs": [
+          "locked",
+          "unlocked",
+          "locked",
+          "locked",
+          "unlocked"
+        ]
+      }
+    }
+  ]
+}

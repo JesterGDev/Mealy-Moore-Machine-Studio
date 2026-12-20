@@ -1,0 +1,62 @@
+{
+  "machine": "Sequence Detector 101 (overlapping)",
+  "type": "mealy",
+  "tests": [
+    {
+      "id": "T001",
+      "inputs": [
+        "bit1",
+        "bit0",
+        "bit1"
+      ],
+      "expected": {
+        "initial_output": null,
+        "outputs": [
+          "no",
+          "no",
+          "yes"
+        ]
+      }
+    },
+    {
+      "id": "T002",
+      "inputs": [
+        "bit1",
+        "bit0",
+        "bit1",
+        "bit0",
+        "bit1"
+      ],
+      "expected": {
+        "initial_output": null,
+        "outputs": [
+          "no",
+          "no",
+          "yes",
+          "no",
+          "yes"
+        ]
+      }
+    },
+    {
+      "id": "T003",
+      "inputs": [
+        "bit0",
+        "bit0",
+        "bit1",
+        "bit1",
+        "bit0"
+      ],
+      "expected": {
+        "initial_output": null,
+        "outputs": [
+          "no",
+          "no",
+          "no",
+          "no",
+          "no"
+        ]
+      }
+    }
+  ]
+}

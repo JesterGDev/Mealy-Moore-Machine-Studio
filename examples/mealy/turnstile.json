@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "name": "Turnstile",
+  "type": "mealy",
+  "inputs": [
+    "coin",
+    "push"
+  ],
+  "outputs": [
+    "unlock",
+    "blocked",
+    "refund",
+    "pass"
+  ],
+  "states": [
+    {
+      "id": "S0",
+      "name": "Locked"
+    },
+    {
+      "id": "S1",
+      "name": "Unlocked"
+    }
+  ],
+  "initial_state": "S0",
+  "transitions": [
+    {
+      "from": "S0",
+      "input": "coin",
+      "to": "S1",
+      "output": "unlock"
+    },
+    {
+      "from": "S0",
+      "input": "push",
+      "to": "S0",
+      "output": "blocked"
+    },
+    {
+      "from": "S1",
+      "input": "coin",
+      "to": "S1",
+      "output": "refund"
+    },
+    {
+      "from": "S1",
+      "input": "push",
+      "to": "S0",
+      "output": "pass"
+    }
+  ]
+}

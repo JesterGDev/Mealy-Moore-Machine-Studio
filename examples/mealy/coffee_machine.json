@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "name": "Coffee Machine",
+  "type": "mealy",
+  "inputs": [
+    "coin",
+    "brew",
+    "take"
+  ],
+  "outputs": [
+    "accepted",
+    "need_coin",
+    "nothing",
+    "refund",
+    "brewing",
+    "busy",
+    "serve"
+  ],
+  "states": [
+    {
+      "id": "S0",
+      "name": "Idle"
+    },
+    {
+      "id": "S1",
+      "name": "Paid"
+    },
+    {
+      "id": "S2",
+      "name": "Ready"
+    }
+  ],
+  "initial_state": "S0",
+  "transitions": [
+    {
+      "from": "S0",
+      "input": "coin",
+      "to": "S1",
+      "output": "accepted"
+    },
+    {
+      "from": "S0",
+      "input": "brew",
+      "to": "S0",
+      "output": "need_coin"
+    },
+    {
+      "from": "S0",
+      "input": "take",
+      "to": "S0",
+      "output": "nothing"
+    },
+    {
+      "from": "S1",
+      "input": "coin",
+      "to": "S1",
+      "output": "refund"
+    },
+    {
+      "from": "S1",
+      "input": "brew",
+      "to": "S2",
+      "output": "brewing"
+    },
+    {
+      "from": "S1",
+      "input": "take",
+      "to": "S1",
+      "output": "nothing"
+    },
+    {
+      "from": "S2",
+      "input": "coin",
+      "to": "S2",
+      "output": "busy"
+    },
+    {
+      "from": "S2",
+      "input": "brew",
+      "to": "S2",
+      "output": "busy"
+    },
+    {
+      "from": "S2",
+      "input": "take",
+      "to": "S0",
+      "output": "serve"
+    }
+  ]
+}

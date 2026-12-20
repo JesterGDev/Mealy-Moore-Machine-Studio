@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "name": "Traffic Light",
+  "type": "moore",
+  "inputs": [
+    "hold",
+    "timer_done"
+  ],
+  "outputs": [
+    "go",
+    "caution",
+    "stop"
+  ],
+  "states": [
+    {
+      "id": "S0",
+      "name": "Green",
+      "output": "go"
+    },
+    {
+      "id": "S1",
+      "name": "Yellow",
+      "output": "caution"
+    },
+    {
+      "id": "S2",
+      "name": "Red",
+      "output": "stop"
+    }
+  ],
+  "initial_state": "S0",
+  "transitions": [
+    {
+      "from": "S0",
+      "input": "hold",
+      "to": "S0"
+    },
+    {
+      "from": "S0",
+      "input": "timer_done",
+      "to": "S1"
+    },
+    {
+      "from": "S1",
+      "input": "hold",
+      "to": "S1"
+    },
+    {
+      "from": "S1",
+      "input": "timer_done",
+      "to": "S2"
+    },
+    {
+      "from": "S2",
+      "input": "hold",
+      "to": "S2"
+    },
+    {
+      "from": "S2",
+      "input": "timer_done",
+      "to": "S0"
+    }
+  ]
+}

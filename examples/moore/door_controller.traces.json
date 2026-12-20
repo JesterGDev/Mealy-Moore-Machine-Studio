@@ -1,0 +1,64 @@
+{
+  "machine": "Automatic Door Controller",
+  "type": "moore",
+  "tests": [
+    {
+      "id": "T001",
+      "inputs": [
+        "press",
+        "done",
+        "done",
+        "done"
+      ],
+      "expected": {
+        "initial_output": "closed_idle",
+        "outputs": [
+          "opening",
+          "open_hold",
+          "closing",
+          "closed_idle"
+        ]
+      }
+    },
+    {
+      "id": "T002",
+      "inputs": [
+        "press",
+        "done",
+        "done",
+        "obstacle",
+        "done"
+      ],
+      "expected": {
+        "initial_output": "closed_idle",
+        "outputs": [
+          "opening",
+          "open_hold",
+          "closing",
+          "opening",
+          "open_hold"
+        ]
+      }
+    },
+    {
+      "id": "T003",
+      "inputs": [
+        "done",
+        "obstacle",
+        "press",
+        "press",
+        "done"
+      ],
+      "expected": {
+        "initial_output": "closed_idle",
+        "outputs": [
+          "closed_idle",
+          "closed_idle",
+          "opening",
+          "opening",
+          "open_hold"
+        ]
+      }
+    }
+  ]
+}
