@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "name": "Simple Vending Machine",
+  "type": "mealy",
+  "inputs": ["coin", "select"],
+  "outputs": ["wait", "ready", "dispense"],
+  "states": [
+    {"id": "S0", "name": "Empty"},
+    {"id": "S1", "name": "Has Credit"}
+  ],
+  "initial_state": "S0",
+  "transitions": [
+    {"from": "S0", "input": "coin", "to": "S1", "output": "ready"},
+    {"from": "S0", "input": "select", "to": "S0", "output": "wait"},
+    {"from": "S1", "input": "coin", "to": "S1", "output": "ready"},
+    {"from": "S1", "input": "select", "to": "S0", "output": "dispense"}
+  ]
+}
