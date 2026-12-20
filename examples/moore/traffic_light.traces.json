@@ -1,0 +1,60 @@
+{
+  "machine": "Traffic Light",
+  "type": "moore",
+  "tests": [
+    {
+      "id": "T001",
+      "inputs": [
+        "timer_done",
+        "timer_done",
+        "timer_done"
+      ],
+      "expected": {
+        "initial_output": "go",
+        "outputs": [
+          "caution",
+          "stop",
+          "go"
+        ]
+      }
+    },
+    {
+      "id": "T002",
+      "inputs": [
+        "hold",
+        "timer_done",
+        "hold",
+        "timer_done"
+      ],
+      "expected": {
+        "initial_output": "go",
+        "outputs": [
+          "go",
+          "caution",
+          "caution",
+          "stop"
+        ]
+      }
+    },
+    {
+      "id": "T003",
+      "inputs": [
+        "timer_done",
+        "hold",
+        "hold",
+        "timer_done",
+        "timer_done"
+      ],
+      "expected": {
+        "initial_output": "go",
+        "outputs": [
+          "caution",
+          "caution",
+          "caution",
+          "stop",
+          "go"
+        ]
+      }
+    }
+  ]
+}

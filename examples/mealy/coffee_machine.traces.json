@@ -1,0 +1,58 @@
+{
+  "machine": "Coffee Machine",
+  "type": "mealy",
+  "tests": [
+    {
+      "id": "T001",
+      "inputs": [
+        "coin",
+        "brew",
+        "take"
+      ],
+      "expected": {
+        "initial_output": null,
+        "outputs": [
+          "accepted",
+          "brewing",
+          "serve"
+        ]
+      }
+    },
+    {
+      "id": "T002",
+      "inputs": [
+        "brew",
+        "take",
+        "coin"
+      ],
+      "expected": {
+        "initial_output": null,
+        "outputs": [
+          "need_coin",
+          "nothing",
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "T003",
+      "inputs": [
+        "coin",
+        "coin",
+        "brew",
+        "coin",
+        "take"
+      ],
+      "expected": {
+        "initial_output": null,
+        "outputs": [
+          "accepted",
+          "refund",
+          "brewing",
+          "busy",
+          "serve"
+        ]
+      }
+    }
+  ]
+}

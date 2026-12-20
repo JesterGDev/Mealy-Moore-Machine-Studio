@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "name": "Automatic Door Controller",
+  "type": "moore",
+  "inputs": [
+    "press",
+    "done",
+    "obstacle"
+  ],
+  "outputs": [
+    "closed_idle",
+    "opening",
+    "open_hold",
+    "closing"
+  ],
+  "states": [
+    {
+      "id": "S0",
+      "name": "Closed",
+      "output": "closed_idle"
+    },
+    {
+      "id": "S1",
+      "name": "Opening",
+      "output": "opening"
+    },
+    {
+      "id": "S2",
+      "name": "Open",
+      "output": "open_hold"
+    },
+    {
+      "id": "S3",
+      "name": "Closing",
+      "output": "closing"
+    }
+  ],
+  "initial_state": "S0",
+  "transitions": [
+    {
+      "from": "S0",
+      "input": "press",
+      "to": "S1"
+    },
+    {
+      "from": "S0",
+      "input": "done",
+      "to": "S0"
+    },
+    {
+      "from": "S0",
+      "input": "obstacle",
+      "to": "S0"
+    },
+    {
+      "from": "S1",
+      "input": "press",
+      "to": "S1"
+    },
+    {
+      "from": "S1",
+      "input": "done",
+      "to": "S2"
+    },
+    {
+      "from": "S1",
+      "input": "obstacle",
+      "to": "S1"
+    },
+    {
+      "from": "S2",
+      "input": "press",
+      "to": "S2"
+    },
+    {
+      "from": "S2",
+      "input": "done",
+      "to": "S3"
+    },
+    {
+      "from": "S2",
+      "input": "obstacle",
+      "to": "S2"
+    },
+    {
+      "from": "S3",
+      "input": "press",
+      "to": "S1"
+    },
+    {
+      "from": "S3",
+      "input": "done",
+      "to": "S0"
+    },
+    {
+      "from": "S3",
+      "input": "obstacle",
+      "to": "S1"
+    }
+  ]
+}
