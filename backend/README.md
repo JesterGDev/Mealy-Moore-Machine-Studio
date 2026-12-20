@@ -24,7 +24,7 @@ Implemented (vertical-slice foundation):
 - `/api/tests/run` endpoint for `reference|python|c_switch|c_table` targets.
 - `/api/tests/generate` is a clear `501` placeholder until Talha's conformance module is merged.
 
-> Note: Minahil's merged core currently lives in `backend/fsm_core/` and is re-exported via `app/fsm_core` for contract compatibility. Consolidate the canonical location in a follow-up PR.
+> Note: Minahil's merged core now lives canonically in `backend/app/fsm_core/`; the backend modules import it directly from that package.
 
 ## Setup
 

@@ -20,4 +20,4 @@ dev = [
 ]
 
 [tool.setuptools]
-packages = ["app", "app.api", "app.models", "app.codegen", "app.runtime", "app.conformance", "app.fsm_core", "fsm_core"]
+packages = ["app", "app.api", "app.models", "app.codegen", "app.runtime", "app.conformance", "app.fsm_core"]
