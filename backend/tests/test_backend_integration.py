@@ -1,8 +1,13 @@
 import json
 from pathlib import Path
 
+from fastapi.testclient import TestClient
+
 from app.codegen import generate_c, generate_python
+from app.main import app
 from app.runtime.runner import run_generated_c, run_generated_python, run_reference
+
+client = TestClient(app)
 
 ROOT = Path(__file__).resolve().parents[2]
 MEALY = json.loads((ROOT / "examples/mealy/simple_vending_machine.json").read_text())
@@ -28,3 +33,28 @@ def test_c_codegen_compiles_and_runs_both_styles():
         gen = generate_c(MOORE, style=style)
         r = run_generated_c(MOORE, gen["code"], [{"id": "t1", "inputs": ["start", "stop"], "expected": {"initial_output": "idle", "outputs": ["running", "idle"]}}])
         assert r["failed"] == 0, r["results"]
+
+
+def test_generate_and_run_conformance_all_targets():
+    for machine in (MEALY, MOORE):
+        for method in ("w", "wp", "random"):
+            gen = client.post("/api/tests/generate", json={"machine": machine, "method": method, "options": {}})
+            assert gen.status_code == 200, gen.text
+            body = gen.json()
+            assert body["total_tests"] == len(body["tests"]) > 0
+            tests = body["tests"]
+            for target in ("reference", "python", "c_switch", "c_table"):
+                run = client.post("/api/tests/run", json={"machine": machine, "tests": tests, "target": target})
+                assert run.status_code == 200, run.text
+                assert run.json()["failed"] == 0, run.json()["results"]
+                assert run.json()["passed"] == body["total_tests"]
+
+
+def test_conformance_error_responses():
+    bad = client.post("/api/tests/generate", json={"machine": MEALY, "method": "invalid", "options": {}})
+    assert bad.status_code == 422
+    bad_opt = client.post("/api/tests/generate", json={"machine": MEALY, "method": "random", "options": {"num_tests": -1}})
+    assert bad_opt.status_code == 400
+    assert "message" in bad_opt.json()["detail"]
+    bad_target = client.post("/api/tests/run", json={"machine": MEALY, "tests": [], "target": "bogus"})
+    assert bad_target.status_code == 422

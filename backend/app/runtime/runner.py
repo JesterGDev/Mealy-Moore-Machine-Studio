@@ -6,6 +6,8 @@ fresh reset to initial_state.
 """
 from __future__ import annotations
 
+import atexit
+import hashlib
 import json
 import os
 import shutil
@@ -14,9 +16,17 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+from app.codegen import generate_c, generate_python
 from app.fsm_core import FSMError, simulate_machine, validate_machine
 
 DEFAULT_TIMEOUT = 10  # seconds
+SUPPORTED_TARGETS = ("reference", "python", "c_switch", "c_table")
+
+# Cache compiled C executables by source hash so conformance suites (which invoke
+# run_single_test once per test case) do not recompile for every test.
+_CACHE_DIR = Path(tempfile.mkdtemp(prefix="fsm_cache_"))
+_COMPILED: dict[str, Path] = {}
+atexit.register(lambda: shutil.rmtree(_CACHE_DIR, ignore_errors=True))
 
 
 def _find_c_compiler() -> str | None:
@@ -207,3 +217,89 @@ def run_generated_c(machine: dict[str, Any], code: str, tests: list[dict[str, An
                 failed += 1
             results.append({"id": cid, "passed": ok, "expected": expected, "actual": actual, "error": err})
     return {"passed": passed, "failed": failed, "total": len(tests), "results": results, "compiler": compiler}
+
+
+def _compiled_c_executable(code: str, timeout: int) -> Path:
+    """Compile generated C once per source hash and return the executable path."""
+    key = hashlib.sha256(code.encode("utf-8")).hexdigest()
+    cached = _COMPILED.get(key)
+    if cached is not None and cached.exists():
+        return cached
+    compiler = _find_c_compiler()
+    if compiler is None:
+        raise RuntimeError("No C compiler found (need gcc or clang in PATH).")
+    src = _CACHE_DIR / f"{key}.c"
+    exe = _CACHE_DIR / f"{key}{'.exe' if os.name == 'nt' else ''}"
+    src.write_text(code, encoding="utf-8")
+    comp = subprocess.run(
+        [compiler, "-O2", "-std=c11", "-Wall", "-Wextra", "-o", str(exe), str(src)],
+        text=True,
+        capture_output=True,
+        timeout=timeout,
+    )
+    if comp.returncode != 0:
+        raise RuntimeError("Compilation failed:\n" + (comp.stderr or comp.stdout or "").strip())
+    _COMPILED[key] = exe
+    return exe
+
+
+def _run_python_inputs(code: str, inputs: list[str], timeout: int) -> dict[str, Any]:
+    """Execute generated Python for one input sequence, returning initial/outputs."""
+    mod = _CACHE_DIR / "fsm_generated.py"
+    mod.write_text(code, encoding="utf-8")
+    proc = subprocess.run(
+        ["python3", str(mod)],
+        input=json.dumps({"inputs": inputs}),
+        text=True,
+        capture_output=True,
+        timeout=timeout,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError((proc.stderr or proc.stdout or "python runtime error").strip())
+    data = json.loads(proc.stdout.strip().splitlines()[-1])
+    return {"initial_output": data.get("initial_output"), "outputs": list(data.get("outputs", []))}
+
+
+def run_single_test(
+    machine: dict[str, Any],
+    inputs: list[str],
+    target: str = "reference",
+    timeout: int = DEFAULT_TIMEOUT,
+) -> dict[str, Any]:
+    """Execute one input sequence against a target with fresh reset semantics.
+
+    This is the adapter expected by ``app.conformance.run_test_suite`` for
+    ``python``, ``c_switch`` and ``c_table`` targets. Always returns
+    ``{"initial_output": str | None, "outputs": list[str]}`` or raises.
+    """
+    if target not in SUPPORTED_TARGETS:
+        raise FSMError(f"Unsupported execution target {target!r}. Expected one of: {', '.join(SUPPORTED_TARGETS)}.")
+    report = validate_machine(machine)
+    if not report["valid"]:
+        raise FSMError(f"Invalid machine: {report['errors'][0]}", report["errors"])
+
+    if target == "reference":
+        sim = simulate_machine(machine, inputs)
+        return {"initial_output": sim["initial_output"], "outputs": list(sim["outputs"])}
+    if target == "python":
+        return _run_python_inputs(generate_python(machine)["code"], inputs, timeout)
+    style = "switch" if target == "c_switch" else "table"
+    exe = _compiled_c_executable(generate_c(machine, style=style)["code"], timeout)
+    proc = None
+    try:
+        proc = subprocess.Popen(
+            [str(exe)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
+        )
+        return _c_run_session(proc, machine, inputs, timeout)
+    finally:
+        if proc is not None:
+            try:
+                if proc.stdin:
+                    proc.stdin.write('{"cmd":"quit"}\n')
+                    proc.stdin.flush()
+            except Exception:
+                pass
+            try:
+                proc.kill()
+            except Exception:
+                pass
