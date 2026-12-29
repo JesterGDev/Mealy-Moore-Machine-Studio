@@ -6,11 +6,13 @@ A visual Mealy and Moore finite-state machine design studio with simulation, min
 
 ## 1. Project Overview
 
-**Mealy/Moore Machine Studio** is a university Theory of Automata project built as a modular web application. It enables users to design Mealy and Moore finite-state machines (FSMs) visually, validate their formal properties, simulate input sequences, transform and minimize machines, generate executable C and Python code, and verify generated implementations using formal conformance testing and mutation analysis.
+**Mealy/Moore Machine Studio** is a university Theory of Automata project built as a modular web application. Users can visually design Mealy and Moore finite-state machines (FSMs), validate their formal properties, simulate input sequences, convert between Mealy and Moore representations, minimize states via partition refinement, compose compatible machines, generate executable C and Python code, and verify generated implementations using formal conformance testing (W-method, Wp-method, seeded random testing) and mutation analysis across 50 distinct mutants.
 
 - **Submission Deadline:** 30 December 2026
-- **Internal Completion Target:** 27 December 2026 (28–29 December reserved for final testing and fixes)
 - **Planning Document:** [Documentation/Mealy_Moore_Machine_Studio_Team_Plan.docx](Documentation/Mealy_Moore_Machine_Studio_Team_Plan.docx)
+- **User Guide:** [docs/user_guide.md](docs/user_guide.md)
+- **Controller Examples:** [docs/controller_examples.md](docs/controller_examples.md)
+- **Measured Evaluation Results:** [docs/evaluation.md](docs/evaluation.md)
 
 ---
 
@@ -20,52 +22,50 @@ In Theory of Automata and embedded systems courses, students often study Mealy/M
 
 1. Making the behavioral difference between **Mealy** (output on transitions) and **Moore** (output on states) concrete and testable.
 2. Enforcing formal properties (determinism, completeness, structural validity) rather than silently hiding errors.
-3. Generating clean, deterministic C (for desktop testing and embedded/Arduino-style wrappers) and Python code directly from verified FSM specifications.
+3. Generating clean, deterministic C (switch-based and table-based, suitable for desktop testing and embedded wrappers) and Python code directly from verified FSM specifications.
 4. Evaluating conformance test suites (W-method, Wp-method, and seeded random testing) against intentionally faulty implementations (**mutants**) to measure fault detection.
 
 ---
 
-## 3. Planned Features
-
-> **Status note:** This repository currently contains the **project folder structure, documentation, and draft shared contracts only** — no application code has been written yet.
+## 3. Feature Status
 
 | Category | Feature | Status |
 | --- | --- | --- |
-| **Repo & Contracts** | Repository folder structure, module READMEs, draft JSON/API/runtime specs, starter JSON examples | **Ready** |
-| **Graphical Editor** | Visual React Flow canvas to create/edit states, transitions, Mealy/Moore outputs, save/load JSON | **Planned** |
-| **FSM Validation** | Structural validation, determinism check, completeness check | **Planned** |
-| **FSM Simulation** | Step/sequence simulation following the shared Mealy/Moore output convention | **Planned** |
-| **FSM Transformations** | Mealy ↔ Moore conversion, partition-refinement minimization, synchronous composition | **Planned** |
-| **Code Generation** | C switch-based generator, C table-based generator, Python generator | **Planned** |
-| **C/Python Runtime** | Compile and execute generated C/Python against test suites with per-test reset | **Planned** |
-| **Conformance & Mutation** | W-method, Wp-method, seeded random testing, and 50 distinct mutants | **Planned** |
-| **Examples & Evaluation** | Six controller examples, expected traces, and empirical evaluation tables | **Planned** |
-| **Stretch Goals** | L* learning for Mealy machines, hierarchical statecharts, Arduino/Wokwi wrapper | **Planned (Stretch)** |
+| **Graphical Editor** | Visual React Flow canvas, state/transition editing, Mealy/Moore output modes, save/load JSON | **Implemented** |
+| **FSM Validation** | Structural validation, determinism check, completeness check (with warnings/errors) | **Implemented** |
+| **FSM Simulation** | Input-sequence simulation following the shared Mealy/Moore output convention | **Implemented** |
+| **FSM Transformations** | Mealy ↔ Moore conversion, partition-refinement minimization, synchronous composition | **Implemented** |
+| **Code Generation** | C switch-based generator, C table-based generator, standalone Python generator | **Implemented** |
+| **C/Python Runtime** | Desktop GCC/Clang compile & run harness + Python runner with per-test reset | **Implemented** |
+| **Conformance & Mutation** | W-method, Wp-method, seeded random suites, and 50 distinct mutants (`M001`–`M050`) | **Implemented** |
+| **Examples & Evaluation** | Six controller examples (3 Mealy, 3 Moore), 18 expected traces, measured evaluation tables | **Implemented** |
+| **UI Screenshots** | Capturing browser UI screenshots for `docs/user_guide.md` & `docs/evaluation.md` (§7) | **Pending manual capture** |
+| **Stretch Goals** | L* learning for Mealy machines, hierarchical statecharts, Arduino/Wokwi wrapper | **Not implemented (Stretch)** |
 
 ---
 
-## 4. Planned Technology Stack
+## 4. Technology Stack
 
 | Layer | Technology | Purpose |
 | --- | --- | --- |
-| **Frontend** | React, TypeScript, Vite, React Flow (`@xyflow/react`) | Graphical FSM editor and result viewer |
-| **Backend API** | Python 3, FastAPI, Uvicorn, Pydantic | HTTP REST API and request/response validation |
-| **Core Algorithms** | Python | FSM validation, simulation, conversion, minimization, composition |
-| **Code Generation** | Python → C & Python | Switch-based C, table-based C, and Python code generators |
-| **Conformance & Runtime** | Python, GCC/Clang (desktop C harness) | W/Wp/random test generation, mutant testing, C compilation & execution |
+| **Frontend** | React 18, TypeScript, Vite 6, React Flow (`@xyflow/react`) | Graphical FSM editor, canvas, and operation panel |
+| **Backend API** | Python 3.11+, FastAPI, Uvicorn, Pydantic | HTTP REST API and request validation |
+| **Core Algorithms** | Python (`backend/app/fsm_core/`) | FSM validation, simulation, conversion, minimization, composition, W/Wp helpers |
+| **Code Generation** | Python → C & Python (`backend/app/codegen/`) | Switch-based C, table-based C, and Python code generators |
+| **Conformance & Runtime** | Python, GCC/Clang (`backend/app/conformance/`, `backend/app/runtime/`) | W/Wp/random test generation, 50-mutant evaluation, C/Python execution |
 | **Data Exchange** | JSON | Shared FSM schema and API payloads |
-| **Testing** | pytest (backend), TypeScript/Vite (frontend) | Automated unit and integration tests |
+| **Testing** | pytest (backend), `tsc --noEmit && vite build` (frontend) | Automated unit, integration, and build checks |
 
 ---
 
 ## 5. System Architecture
 
-The application keeps the frontend and backend strictly separated and communicates exclusively over HTTP JSON APIs:
+The frontend and backend remain strictly separated and communicate over HTTP JSON APIs:
 
 ```text
 +-----------------------------------+        HTTP / JSON        +-----------------------------------+
 |      Frontend (React + Vite)      | <-----------------------> |     Backend API (FastAPI)         |
-|  - React Flow graphical editor    |                           |  - /api/health                    |
+|  - React Flow graphical editor    |   Vite /api -> :8000      |  - /api/health                    |
 |  - Save / Load FSM JSON           |                           |  - /api/machines/*                |
 |  - Simulation / Codegen / Test UI |                           |  - /api/codegen                   |
 +-----------------------------------+                           |  - /api/tests/*                   |
@@ -80,95 +80,179 @@ The application keeps the frontend and backend strictly separated and communicat
                                     +------------+     +------------+     +---------------+    +-------------+
 ```
 
-- **Frontend** (`frontend/`) does not re-implement FSM algorithms; it edits the shared JSON model and calls the FastAPI backend.
-- **Backend API** (`backend/app/api/`) validates HTTP payloads via Pydantic (`backend/app/models/`) and delegates to pure Python packages (`fsm_core`, `codegen`, `conformance`, `runtime`).
-- **Desktop C Harness** (`backend/app/runtime/`) compiles generated C code locally with GCC/Clang for repeatable automated conformance testing without requiring physical Arduino hardware.
+- **Frontend** (`frontend/`) never re-implements FSM math; it edits the shared JSON model and calls the FastAPI backend.
+- **Backend API** (`backend/app/api/`) validates HTTP payloads via Pydantic (`backend/app/models/`) and delegates to `fsm_core`, `codegen`, `conformance`, and `runtime`.
+- **Desktop C Harness** (`backend/app/runtime/`) compiles generated C code locally with GCC/Clang for repeatable automated conformance testing without physical Arduino hardware.
 
 ---
 
 ## 6. Repository Structure
 
 ```text
-mealy-moore-studio/
+Mealy-Moore-Machine-Studio/
 │
-├── Documentation/                 # Existing project planning & team plan (preserved untouched)
+├── Documentation/                 # Project planning & team plan (preserved)
 │   └── Mealy_Moore_Machine_Studio_Team_Plan.docx
 │
 ├── frontend/                      # React + TypeScript + Vite + React Flow UI (Rubab)
-│   ├── public/                    # Static public assets
 │   ├── src/
-│   │   ├── components/            # Reusable UI and React Flow canvas components
-│   │   ├── pages/                 # Application views
-│   │   ├── services/              # Backend HTTP API client
-│   │   └── types/                 # Shared TypeScript interfaces
+│   │   ├── components/            # Canvas.tsx, Editor.tsx, Operations.tsx
+│   │   ├── services/              # api.ts (HTTP client), machine.ts (JSON helpers)
+│   │   ├── types/                 # fsm.ts
+│   │   ├── App.tsx
+│   │   ├── main.tsx
+│   │   └── styles.css
+│   ├── package.json
+│   ├── vite.config.ts
 │   └── README.md
 │
 ├── backend/                       # FastAPI backend & Python packages
 │   ├── app/
-│   │   ├── api/                   # Route handlers (Dawar)
-│   │   ├── models/                # Shared Pydantic schemas (Dawar)
-│   │   ├── fsm_core/              # FSM data structures & algorithms (Minahil)
-│   │   ├── codegen/               # C (switch/table) & Python generators (Dawar)
-│   │   ├── conformance/           # W, Wp, random, and mutant testing (Talha)
-│   │   └── runtime/               # C/Python execution & comparison harness (Dawar)
-│   ├── tests/                     # Backend unit & API tests (organized by module)
+│   │   ├── main.py                # FastAPI entrypoint & CORS
+│   │   ├── api/                   # health.py, machines.py, codegen.py, tests.py
+│   │   ├── models/                # Pydantic request/schema models
+│   │   ├── fsm_core/              # FSM algorithms & unit tests (Minahil)
+│   │   ├── codegen/               # C (switch/table), Python generators & benchmark (Dawar)
+│   │   ├── conformance/           # W/Wp/random tests, 50 mutants & evaluation CLI (Talha)
+│   │   └── runtime/               # C/Python execution & reset harness (Dawar)
+│   ├── tests/                     # Backend end-to-end integration tests
+│   ├── pyproject.toml
 │   └── README.md
 │
-├── examples/                      # Sample & controller FSM JSON files (Qadeer)
-│   ├── mealy/                     # Mealy machine JSON examples
-│   ├── moore/                     # Moore machine JSON examples
+├── examples/                      # Starter & 6 controller FSM JSON + trace files (Qadeer)
+│   ├── mealy/                     # turnstile, sequence_detector_101, coffee_machine, simple_vending_machine
+│   ├── moore/                     # traffic_light, door_controller, keypad_lock, simple_moore_example
 │   └── README.md
 │
-├── docs/                          # Shared interface specs & project documentation
-│   ├── fsm-json-schema.md         # DRAFT FSM JSON v1 format & validation rules
-│   ├── api-contract.md            # DRAFT HTTP endpoints & request/response schemas
-│   └── c-runtime-protocol.md      # DRAFT C test harness & execution protocol
+├── docs/                          # Shared contracts, examples, user guide, evaluation
+│   ├── fsm-json-schema.md
+│   ├── api-contract.md
+│   ├── c-runtime-protocol.md
+│   ├── controller_examples.md
+│   ├── user_guide.md
+│   └── evaluation.md
 │
-├── tests/                         # Cross-module & end-to-end integration tests
+├── tests/                         # Shared integration notes
 │   └── README.md
 │
 ├── .gitignore
 ├── .editorconfig
-├── CONTRIBUTING.md                # Beginner-friendly Git & PR workflow guide
-└── README.md                      # You are here
+├── CONTRIBUTING.md
+└── README.md
 ```
 
 ---
 
 ## 7. Prerequisites
 
-Team members will need the following tools installed locally when implementing their modules:
-
 - **Git** (`git --version`)
 - **Python 3.11+** (`python3 --version`) with `venv` and `pip`
 - **Node.js 18+ (LTS recommended) and npm** (`node --version`, `npm --version`)
-- **GCC or Clang** (`gcc --version`) — needed for compiling generated C programs in `backend/app/runtime/`
+- **GCC or Clang** (`gcc --version`) — required for compiling and testing generated C targets (`c_switch`, `c_table`); `reference` and `python` targets work without it
 
 ---
 
-## 8. Getting Started
+## 8. Installation Instructions
 
-Clone the repository and create your own feature branch before adding code to your assigned folder:
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/JesterGDev/mealy-moore-studio.git
-cd mealy-moore-studio
-git checkout -b feature/<your-module-name>
+git clone https://github.com/JesterGDev/Mealy-Moore-Machine-Studio.git
+cd Mealy-Moore-Machine-Studio
 ```
 
-Module setup instructions (`requirements.txt` / `pyproject.toml`, `package.json`, run commands, and test commands) will be added to [backend/README.md](backend/README.md) and [frontend/README.md](frontend/README.md) as each module is initialized by its owner.
+### 2. Backend setup (Python virtual environment)
+
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate        # On Windows Command Prompt: .venv\Scripts\activate
+python -m pip install --upgrade pip
+python -m pip install -e ".[dev]"
+```
+
+### 3. Frontend setup (Node.js)
+
+In a separate terminal from the repository root:
+
+```bash
+cd frontend
+npm install
+```
 
 ---
 
-## 9. How Frontend and Backend Will Communicate
+## 9. Running the Application
 
-1. The React frontend (`frontend/src/services/`) will send HTTP JSON requests to the FastAPI backend (`backend/app/api/`).
-2. Both sides follow the shared FSM schema ([docs/fsm-json-schema.md](docs/fsm-json-schema.md)) and REST API contract ([docs/api-contract.md](docs/api-contract.md)).
-3. Any change to shared JSON fields, endpoint paths, or payload formats must be coordinated with the whole team before merging.
+### Start the Backend (Terminal 1, from `backend/`)
+
+```bash
+source .venv/bin/activate
+PYTHONPATH=. uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+Verify health in your browser or terminal (`curl http://127.0.0.1:8000/api/health`):
+
+```json
+{"status":"ok","service":"mealy-moore-studio-api","version":"0.1.0"}
+```
+
+Interactive Swagger API docs: `http://127.0.0.1:8000/docs`
+
+### Start the Frontend (Terminal 2, from `frontend/`)
+
+```bash
+npm run dev
+```
+
+Open the URL printed by Vite (normally `http://localhost:5173`). Vite automatically proxies `/api/*` requests to `http://127.0.0.1:8000`.
 
 ---
 
-## 10. FSM JSON Format (Illustrative Example)
+## 10. Running Tests & Benchmarks
+
+### Full backend test suite (from `backend/`)
+
+```bash
+source .venv/bin/activate
+PYTHONPATH=. pytest -v
+```
+
+### Validate all example machines (from `backend/`)
+
+```bash
+PYTHONPATH=. python -m app.fsm_core.validate_examples ../examples
+```
+
+### Run the 6-controller, 50-mutant conformance evaluation (from `backend/`)
+
+```bash
+PYTHONPATH=. python -m app.conformance.run_evaluation ../examples
+```
+
+### Run the C switch vs. table benchmark (from `backend/`)
+
+```bash
+PYTHONPATH=. python -m app.codegen.benchmark ../examples --markdown
+```
+
+### Frontend type-check & production build (from `frontend/`)
+
+```bash
+npm run build
+```
+
+---
+
+## 11. How Frontend and Backend Communicate
+
+1. By default, `frontend/src/services/api.ts` calls `/api/...`, which Vite (`frontend/vite.config.ts`) proxies to `http://127.0.0.1:8000`. You can also override the API base URL via `VITE_API_BASE_URL` if serving outside the Vite dev proxy.
+2. FastAPI enables CORS for local Vite/React origins (`localhost:5173`, `127.0.0.1:5173`, `localhost:3000`, `127.0.0.1:3000`).
+3. Both sides exchange JSON conforming to [docs/fsm-json-schema.md](docs/fsm-json-schema.md) and [docs/api-contract.md](docs/api-contract.md).
+
+---
+
+## 12. FSM JSON Format (Illustrative Example)
 
 Full specification and validation rules are documented in [docs/fsm-json-schema.md](docs/fsm-json-schema.md).
 
@@ -206,18 +290,18 @@ For `"type": "moore"`, each entry in `"states"` includes an `"output"` field and
 
 ---
 
-## 11. Development Workflow
+## 13. Development Workflow
 
 1. Pull the latest `main` branch and create a feature branch (`feature/<module>`, `fix/<issue>`, or `docs/<topic>`).
-2. Work only inside your assigned directory; use sample JSON or mocks if an upstream dependency is still in progress.
-3. Add unit tests for every new function or endpoint.
+2. Work only inside your assigned directory; keep shared interfaces aligned with `docs/`.
+3. Add unit/integration tests for every change and run `pytest` / `npm run build`.
 4. Push your branch and open a Pull Request into `main` for review.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for copy-paste Git commands.
 
 ---
 
-## 12. Team Responsibilities
+## 14. Team Responsibilities
 
 | Member | Assigned Area / Folder(s) | Key Responsibilities |
 | --- | --- | --- |
@@ -225,43 +309,23 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for copy-paste Git commands.
 | **Minahil Saeed** | `backend/app/fsm_core/` | FSM data structures, validation (determinism/completeness), simulation, Mealy/Moore conversion, partition-refinement minimization, synchronous composition |
 | **Rubab Naz** | `frontend/` | React + TypeScript + Vite UI, React Flow graphical FSM editor, JSON save/load, backend API integration |
 | **Talha Khan** | `backend/app/conformance/` | W-method, Wp-method, seeded random testing, 50 distinct mutants, fault detection comparison |
-| **Qadeer** | `examples/`, assigned `docs/` | Six realistic controller examples (Mealy & Moore), expected traces, evaluation tables, screenshots, user guide |
+| **Qadeer** | `examples/`, `docs/controller_examples.md`, `docs/user_guide.md`, `docs/evaluation.md` | Six realistic controller examples (Mealy & Moore), expected traces, evaluation tables, user guide |
 
 ---
 
-## 13. Current Development Status
+## 15. Evaluation Summary
 
-- **Phase:** Repository & Folder Structure Setup (Pre-Implementation)
-- **Ready:**
-  - Modular folder structure for `frontend/`, `backend/`, `examples/`, `docs/`, and `tests/`
-  - Module READMEs explaining ownership and planned interfaces
-  - Draft interface specifications (`docs/fsm-json-schema.md`, `docs/api-contract.md`, `docs/c-runtime-protocol.md`)
-  - Initial Mealy and Moore sample JSON fixtures in `examples/`
-- **Next Milestones (per Team Plan):**
-  - **7 Dec 2026:** Team review and sign-off on FSM JSON Schema v1
-  - **8–9 Dec 2026:** Finalize API contract, public Python function signatures, and C runner protocol
-  - **13 Dec 2026:** First vertical slice (load, validate, simulate, save, initial codegen/test demo)
-  - **27 Dec 2026:** Internal feature completion target
-  - **30 Dec 2026:** Final university submission
+Measured results across all six controller examples (`turnstile`, `sequence_detector_101`, `coffee_machine`, `traffic_light`, `door_controller`, `keypad_lock`) are recorded in [docs/evaluation.md](docs/evaluation.md):
+
+- **Validation & Traces:** All 6 controller JSON files pass validation (complete, deterministic) and all 18 expected traces match `simulate_machine` and generated Python/C code.
+- **C Switch vs. Table:** Both styles produce identical outputs (`100%` pass on `W (k=1)` suites); table-based C is consistently more compact (4,907–5,090 B vs. 4,935–5,802 B).
+- **Conformance & 50-Mutant Benchmark:** `W (k=0)` and `Wp (k=0)` detect 47/50 mutants (94.00%, missing 3 `added_state` mutants with 1 extra state); `W (k=1)` (344 inputs) and `Wp (k=1)` (316 inputs) both detect **50/50 (100.00%)**, compared with 700 inputs for random testing (`n=20, L=10, seed=42`).
 
 ---
 
-## 14. Project Evaluation Scope
+## 16. Contributors
 
-Once modules are implemented, the team will record measured results (no estimated values) across six controller examples:
-
-- Original vs. minimized state counts (`Minahil + Qadeer`)
-- Mealy vs. Moore state and transition counts (`Minahil + Qadeer`)
-- Switch-based vs. table-based C code size and execution metrics on identical test inputs (`Dawar`)
-- W-method vs. Wp-method vs. random testing suite sizes, input lengths, and mutant detection across 50 distinct mutants (`Talha`)
-- Extra-state bound ($m$) sensitivity experiments (`Talha`)
-- Expected traces vs. actual simulator output and working UI screenshots (`Qadeer + Minahil + Rubab`)
-
----
-
-## 15. Contributors
-
-- **Dawar Shaheer** — Project Manager / Architecture / Backend API & Codegen
+- **Dawar Shaheer** — Project Manager / Architecture / Backend API, Codegen & Runtime
 - **Minahil Saeed** — FSM Core Algorithms
 - **Rubab Naz** — Frontend & Graphical Editor
 - **Talha Khan** — Conformance & Mutation Testing

@@ -1,32 +1,40 @@
-# C Runtime & Desktop Test Harness Protocol (DRAFT)
+# C Runtime & Desktop Test Harness Protocol
 
-> **Status:** **DRAFT for Team Review** (Target Sign-Off: **9 December 2026** between Dawar Shaheer and Talha Khan)
+> **Status:** Implemented in `backend/app/codegen/c_generator.py` and `backend/app/runtime/runner.py`.
 
 ---
 
 ## 1. Design Goal
 
-Generated C code must separate the **portable FSM core** (suitable for Arduino/embedded wrappers) from the **desktop test harness** (`backend/app/runtime/`) so automated tests can compile and execute generated C locally using `gcc` or `clang` without physical hardware.
+Generated C code separates the **portable FSM core** (`fsm_reset`, `fsm_step`, `fsm_current_output`, `fsm_current_state` — usable directly in embedded/Arduino wrappers) from the **desktop test harness** (`main()` JSON-lines stdio loop) so `backend/app/runtime/` can compile and test generated C locally using `gcc`, `clang`, or `cc` without physical hardware.
 
 ---
 
-## 2. Required Behaviors
-
-1. **Both styles share one interface:** Switch-based (`style="switch"`) and table-based (`style="table"`) generated C code must implement the same `fsm_init()` / `fsm_reset()` / `fsm_step()` interface and produce identical outputs for identical input sequences.
-2. **Deterministic symbol mapping:** Integer enum/index IDs in C map 1-to-1 to the ordered `inputs`, `outputs`, and `states` arrays in the FSM JSON.
-3. **Per-test reset:** Before executing each test case in a suite, the runner resets the machine to `initial_state`.
-4. **Moore initial output:** For Moore machines, `fsm_current_output()` (or equivalent) is read immediately after reset to record `initial_output` before applying the test's input sequence.
-5. **Clear error reporting:** Any C compilation failure or non-zero runtime exit is captured and returned as a failed test result with compiler/runtime stderr.
-
----
-
-## 3. Proposed Portable C Core Interface (DRAFT)
+## 2. Portable C Core Interface
 
 ```c
 void fsm_reset(void);
-int  fsm_step(int input_id);     /* Returns output_id (or updates state & returns output) */
-int  fsm_current_output(void);   /* For Moore machines; returns -1 for Mealy */
-int  fsm_current_state(void);    /* Returns current state index */
+int  fsm_step(int input_id);     /* Returns output index, or -1 if undefined */
+int  fsm_current_output(void);   /* Output index for Moore; -1 for Mealy */
+int  fsm_current_state(void);    /* Current state index */
 ```
 
-Dawar and Talha should confirm this exact signature and the stdin/stdout wrapper format by **9 December 2026**.
+- Both switch-based (`style="switch"`) and table-based (`style="table"`) C generators implement the exact same functions and index mappings (ordered by the JSON `states`, `inputs`, and `outputs` arrays).
+
+---
+
+## 3. Desktop Stdio Protocol
+
+One JSON command per line on `stdin`, one JSON response per line on `stdout`:
+
+| Command | Response |
+| --- | --- |
+| `{"cmd":"reset"}` | `{"ok":true,"state":<int>,"state_name":"...","output":<str\|null>}` |
+| `{"cmd":"step","input":<str\|int>}` | `{"ok":true,"state":<int>,"state_name":"...","output":<str\|null>}` |
+| `{"cmd":"output"}` | `{"ok":true,"output":<str\|null>}` |
+| `{"cmd":"state"}` | `{"ok":true,"state":<int>,"state_name":"..."}` |
+| `{"cmd":"info"}` | `{"ok":true,"type":"mealy\|moore","num_states":N,"num_inputs":M,"num_outputs":K}` |
+| `{"cmd":"quit"}` | `{"ok":true,"bye":true}` |
+
+- Every test case begins with `{"cmd":"reset"}` to restore `FSM_INITIAL_STATE` and capture Moore `initial_output` (or `null` for Mealy).
+- Compile errors or runtime failures are caught by `app.runtime.runner` and returned per test case with compiler/runtime diagnostics.

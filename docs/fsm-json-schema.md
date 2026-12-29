@@ -1,8 +1,6 @@
-# FSM JSON Schema Specification (v1 — DRAFT)
+# FSM JSON Schema Specification (v1)
 
-> **Status:** **DRAFT for Team Review** (Target Sign-Off: **7 December 2026** per [Team Plan](../Documentation/Mealy_Moore_Machine_Studio_Team_Plan.docx), Section 4.1)
->
-> **Reviewers:** Dawar Shaheer (author), Minahil Saeed (FSM core check), Rubab Naz (editor), Talha Khan (conformance), Qadeer (examples).
+> **Status:** Agreed and implemented across `frontend/`, `backend/app/models/`, `backend/app/fsm_core/`, `backend/app/codegen/`, `backend/app/conformance/`, and `examples/`.
 
 ---
 
@@ -12,7 +10,7 @@ Every saved FSM `.json` file and API `machine` object contains the following fie
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `version` | integer | Yes | Schema version. Currently `1`. |
+| `version` | integer | Yes | Schema version (`1`). |
 | `name` | string | Yes | Human-readable machine name. |
 | `type` | `"mealy"` \| `"moore"` | Yes | Machine model type. |
 | `inputs` | array of strings | Yes | Input alphabet ($\Sigma$). Case-sensitive, no spaces recommended (e.g. `coin`, `button_press`). |
@@ -32,7 +30,7 @@ Each item in `states` is an object:
 | `id` | string | Yes | Unique state identifier (e.g. `"S0"`). Referenced by `initial_state`, `from`, and `to`. |
 | `name` | string | Yes | Human-readable label shown in the editor (e.g. `"Empty"`). |
 | `output` | string \| null | Moore: **Yes** / Mealy: **No** | Output symbol emitted while in this state. Must be in `outputs` for Moore machines. |
-| `position` | `{"x": number, "y": number}` | No (**DRAFT**) | Optional UI layout coordinates for React Flow. Ignored by `fsm_core`, `codegen`, and `conformance`. |
+| `position` | `{"x": number, "y": number}` | No | Optional UI layout coordinates for React Flow. Preserved by the editor; ignored by `fsm_core`, `codegen`, and `conformance`. |
 
 ---
 
@@ -52,7 +50,7 @@ Each item in `transitions` is an object:
 ## 4. Mealy vs. Moore Output Convention
 
 ### In JSON
-- **Mealy (`"type": "mealy"`):** Outputs belong on **transitions** (`transition.output`). States must not rely on state outputs.
+- **Mealy (`"type": "mealy"`):** Outputs belong on **transitions** (`transition.output`). States omit `output`.
 - **Moore (`"type": "moore"`):** Outputs belong on **states** (`state.output`). Transitions omit `output`.
 
 ### During Simulation & Testing (for $n$ inputs)
@@ -67,18 +65,19 @@ Each item in `transitions` is an object:
 
 `validate_machine` checks:
 
-1. **Structural validity:**
+1. **Structural validity (Errors):**
    - Required top-level fields exist and `type` is `"mealy"` or `"moore"`.
    - Every state has a unique non-empty `id`.
    - `initial_state` matches an existing state `id`.
-   - Every transition's `from` and `to` match existing state `ids`.
+   - Every transition's `from` and `to` match existing state `id`s.
    - Every transition's `input` is in `inputs`.
    - Every output used by a Moore state or Mealy transition is in `outputs`.
    - Mealy transitions provide `output`; Moore states provide `output`.
-2. **Determinism:**
+2. **Determinism (Errors):**
    - No two transitions share the same `(from, input)` pair.
-3. **Completeness:**
-   - Every `(state.id, input)` pair has a defined transition. Missing transitions must be reported explicitly (never silently auto-added).
+3. **Completeness & Hygiene (Warnings):**
+   - Missing `(state.id, input)` transitions are reported explicitly in `warnings` and `missing_transitions` (never silently auto-added).
+   - Unreachable states and unused outputs are reported as warnings.
 
 ---
 
@@ -86,3 +85,4 @@ Each item in `transitions` is an object:
 
 - Mealy: [../examples/mealy/simple_vending_machine.json](../examples/mealy/simple_vending_machine.json)
 - Moore: [../examples/moore/simple_moore_example.json](../examples/moore/simple_moore_example.json)
+- All 6 controller examples: [controller_examples.md](controller_examples.md)

@@ -144,7 +144,14 @@ export default function Operations({ machine, load }: Props) {
         <>
           <p className="good">{r.total_tests} tests generated.</p>
           {list(r.warnings ?? [], "warn")}
-          <pre>{r.tests.map((t: TestCase) => `${t.id}: ${t.inputs.join(" ")} → ${t.expected.outputs.join(" ")}`).join("\n")}</pre>
+          <pre>
+            {r.tests
+              .map((t: TestCase) => {
+                const init = t.expected.initial_output !== null ? `(${t.expected.initial_output}) ` : "";
+                return `${t.id}: ${t.inputs.join(" ")} → ${init}${t.expected.outputs.join(" ")}`;
+              })
+              .join("\n")}
+          </pre>
         </>
       );
     });
@@ -162,7 +169,16 @@ export default function Operations({ machine, load }: Props) {
                 <tr key={t.id}>
                   <td>{t.id}</td>
                   <td className={t.passed ? "good" : "bad"}>{t.passed ? "pass" : "fail"}</td>
-                  <td>{t.error ?? (t.passed ? "" : `got ${t.actual?.outputs.join(" ")}`)}</td>
+                  <td>
+                    {t.error ??
+                      (t.passed
+                        ? ""
+                        : `got ${
+                            t.actual?.initial_output !== t.expected?.initial_output
+                              ? `initial=${t.actual?.initial_output ?? "null"}, `
+                              : ""
+                          }${t.actual?.outputs.join(" ") ?? ""}`)}
+                  </td>
                 </tr>
               ))}
             </tbody>

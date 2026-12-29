@@ -1,7 +1,9 @@
+const API_BASE = (import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "") ?? "") + "/api";
+
 export async function post<T = any>(path: string, body: unknown): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`/api${path}`, {
+    res = await fetch(`${API_BASE}${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),

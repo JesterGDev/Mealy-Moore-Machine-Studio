@@ -1,12 +1,23 @@
-# Backend API & Python Interface Contract (DRAFT)
+# Backend API & Python Interface Contract
 
-> **Status:** **DRAFT for Team Review** (Target Sign-Off: **8–9 December 2026** per [Team Plan](../Documentation/Mealy_Moore_Machine_Studio_Team_Plan.docx), Sections 4.3–4.4)
->
-> All HTTP endpoints use JSON request and response bodies. This document defines the planned API contract before implementation begins.
+> **Status:** Implemented and verified against `backend/app/api/`, `backend/app/models/fsm.py`, and `frontend/src/components/Operations.tsx`.
+
+All HTTP endpoints use JSON request and response bodies. Interactive OpenAPI/Swagger documentation is available at `http://127.0.0.1:8000/docs` when running the backend.
 
 ---
 
-## 1. Health Endpoint (Planned)
+## 1. Health Endpoints
+
+### `GET /`
+
+Response (`200 OK`):
+
+```json
+{
+  "status": "ok",
+  "service": "mealy-moore-studio-api"
+}
+```
 
 ### `GET /api/health`
 
@@ -30,29 +41,28 @@ Request:
 
 ```json
 {
-  "machine": { "...FSMMachine JSON..." }
+  "machine": { "...FSM JSON..." }
 }
 ```
 
-Response (`200 OK` — **DRAFT**):
+Response (`200 OK`):
 
 ```json
 {
-  "valid": false,
+  "valid": true,
+  "deterministic": true,
+  "complete": false,
   "is_deterministic": true,
   "is_complete": false,
-  "errors": [
-    {
-      "code": "MISSING_TRANSITION",
-      "message": "State 'S1' is missing a transition for input 'select'.",
-      "location": "S1:select"
-    }
+  "errors": [],
+  "warnings": [
+    "Incomplete: state 'S1' has no transition for input(s): select."
   ],
-  "warnings": []
+  "missing_transitions": [
+    {"state": "S1", "input": "select"}
+  ]
 }
 ```
-
-> **Note for team approval:** Confirm whether `errors` and `warnings` should be structured objects (`code`, `message`, `location`) as shown above or plain strings.
 
 ---
 
@@ -62,7 +72,7 @@ Request:
 
 ```json
 {
-  "machine": { "...FSMMachine JSON..." },
+  "machine": { "...FSM JSON..." },
   "inputs": ["coin", "select"]
 }
 ```
@@ -88,17 +98,19 @@ Request:
 
 ```json
 {
-  "machine": { "...FSMMachine JSON..." }
+  "machine": { "...FSM JSON..." }
 }
 ```
 
-Response (`200 OK` — **DRAFT**):
+Response (`200 OK`):
 
 ```json
 {
-  "minimized_machine": { "...FSMMachine JSON..." },
+  "machine": { "...minimized FSM JSON..." },
   "original_state_count": 4,
-  "minimized_state_count": 2
+  "minimized_state_count": 2,
+  "removed_unreachable": [],
+  "merged_states": [["S1", "S3"]]
 }
 ```
 
@@ -110,16 +122,20 @@ Request:
 
 ```json
 {
-  "machine": { "...FSMMachine JSON..." },
-  "target_type": "moore"
+  "machine": { "...FSM JSON..." },
+  "target_type": "moore",
+  "initial_output": null
 }
 ```
 
-Response (`200 OK` — **DRAFT**):
+- `target_type`: `"mealy"` or `"moore"`
+- `initial_output` *(optional)*: output symbol for the initial Moore state when converting Mealy → Moore (defaults to the first declared output).
+
+Response (`200 OK`):
 
 ```json
 {
-  "converted_machine": { "...FSMMachine JSON..." }
+  "converted_machine": { "...FSM JSON..." }
 }
 ```
 
@@ -131,20 +147,20 @@ Request:
 
 ```json
 {
-  "machine_a": { "...FSMMachine JSON..." },
-  "machine_b": { "...FSMMachine JSON..." }
+  "machine_a": { "...FSM JSON..." },
+  "machine_b": { "...FSM JSON..." }
 }
 ```
 
-Response (`200 OK` — **DRAFT**):
+Response (`200 OK`):
 
 ```json
 {
-  "combined_machine": { "...FSMMachine JSON..." }
+  "combined_machine": { "...FSM JSON..." }
 }
 ```
 
-If the two machines are incompatible, the API returns `400 Bad Request` with `{"detail": "...reason..."}`.
+If the two machines are incompatible (e.g., different `type` or `inputs`), the API returns `400 Bad Request` with `{"detail": {"message": "...", "errors": [...]}}`.
 
 ---
 
@@ -152,20 +168,20 @@ If the two machines are incompatible, the API returns `400 Bad Request` with `{"
 
 ### `POST /api/codegen`
 
-Request (**DRAFT**):
+Request:
 
 ```json
 {
-  "machine": { "...FSMMachine JSON..." },
+  "machine": { "...FSM JSON..." },
   "language": "c",
   "style": "switch"
 }
 ```
 
 - `language`: `"c"` or `"python"`
-- `style`: `"switch"` or `"table"` (required when `language` is `"c"`, ignored for `"python"`).
+- `style`: `"switch"` or `"table"` (used when `language` is `"c"`, defaults to `"switch"`).
 
-Response (`200 OK` — **DRAFT**):
+Response (`200 OK`):
 
 ```json
 {
@@ -194,11 +210,11 @@ Response (`200 OK` — **DRAFT**):
 
 ### `POST /api/tests/generate`
 
-Request (**DRAFT**):
+Request:
 
 ```json
 {
-  "machine": { "...FSMMachine JSON..." },
+  "machine": { "...FSM JSON..." },
   "method": "w",
   "options": {
     "extra_states": 0
@@ -211,7 +227,7 @@ Request (**DRAFT**):
   - For `"w"` / `"wp"`: `{"extra_states": <int >= 0>}`
   - For `"random"`: `{"num_tests": <int>, "max_length": <int>, "seed": <int>}`
 
-Response (`200 OK` — **DRAFT**):
+Response (`200 OK`):
 
 ```json
 {
@@ -226,17 +242,20 @@ Response (`200 OK` — **DRAFT**):
     }
   ],
   "total_tests": 1,
-  "warnings": []
+  "warnings": [],
+  "method": "w",
+  "options": {"extra_states": 0},
+  "metadata": {}
 }
 ```
 
 ### `POST /api/tests/run`
 
-Request (**DRAFT**):
+Request:
 
 ```json
 {
-  "machine": { "...FSMMachine JSON..." },
+  "machine": { "...FSM JSON..." },
   "tests": [ "...TestCase objects..." ],
   "target": "c_switch"
 }
@@ -244,15 +263,18 @@ Request (**DRAFT**):
 
 - `target`: `"reference"`, `"python"`, `"c_switch"`, or `"c_table"`.
 
-Response (`200 OK` — **DRAFT**):
+Response (`200 OK`):
 
 ```json
 {
+  "target": "c_switch",
+  "total": 1,
   "passed": 1,
   "failed": 0,
   "results": [
     {
       "id": "T001",
+      "inputs": ["coin"],
       "passed": true,
       "expected": { "initial_output": null, "outputs": ["ready"] },
       "actual": { "initial_output": null, "outputs": ["ready"] },
@@ -266,28 +288,33 @@ Response (`200 OK` — **DRAFT**):
 
 ## 5. Error Format
 
-For invalid input payloads or domain errors (`400`/`422`/`501`), FastAPI returns:
+- **Domain errors (`400 Bad Request`):**
 
 ```json
 {
-  "detail": "Readable description of what went wrong."
+  "detail": {
+    "message": "Readable summary of the error.",
+    "errors": ["Detailed reason 1", "..."]
+  }
 }
 ```
 
+- **Request schema errors (`422 Unprocessable Entity`):** FastAPI/Pydantic list of validation errors.
+
 ---
 
-## 6. Shared Python Function Signatures (DRAFT)
-
-Defined in `backend/app/` for internal backend integration:
+## 6. Shared Python Function Signatures
 
 | Function | Module | Signature |
 | --- | --- | --- |
 | `validate_machine` | `app.fsm_core` | `(machine: dict) -> dict` |
 | `simulate_machine` | `app.fsm_core` | `(machine: dict, inputs: list[str]) -> dict` |
 | `minimize_machine` | `app.fsm_core` | `(machine: dict) -> dict` |
-| `convert_machine` | `app.fsm_core` | `(machine: dict, target_type: str) -> dict` |
+| `convert_machine` | `app.fsm_core` | `(machine: dict, target_type: str, initial_output: str \| None = None) -> dict` |
 | `compose_machines` | `app.fsm_core` | `(machine_a: dict, machine_b: dict) -> dict` |
+| `get_test_helpers` | `app.fsm_core` | `(machine: dict) -> dict` |
 | `generate_c` | `app.codegen` | `(machine: dict, style: str = "switch") -> dict` |
 | `generate_python` | `app.codegen` | `(machine: dict) -> dict` |
 | `generate_tests` | `app.conformance` | `(machine: dict, method: str, options: dict \| None = None) -> dict` |
-| `run_test_suite` | `app.conformance` | `(machine: dict, tests: list[dict], target: str = "reference") -> dict` |
+| `run_test_suite` | `app.conformance` | `(machine: dict, tests: list[dict], target: str = "reference", runner=None) -> dict` |
+| `run_single_test` | `app.runtime` | `(machine: dict, inputs: list[str], target: str = "reference", timeout: int = 10) -> dict` |

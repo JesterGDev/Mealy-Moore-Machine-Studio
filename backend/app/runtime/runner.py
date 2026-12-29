@@ -245,8 +245,10 @@ def _compiled_c_executable(code: str, timeout: int) -> Path:
 
 def _run_python_inputs(code: str, inputs: list[str], timeout: int) -> dict[str, Any]:
     """Execute generated Python for one input sequence, returning initial/outputs."""
-    mod = _CACHE_DIR / "fsm_generated.py"
-    mod.write_text(code, encoding="utf-8")
+    key = hashlib.sha256(code.encode("utf-8")).hexdigest()
+    mod = _CACHE_DIR / f"{key}.py"
+    if not mod.exists():
+        mod.write_text(code, encoding="utf-8")
     proc = subprocess.run(
         ["python3", str(mod)],
         input=json.dumps({"inputs": inputs}),
