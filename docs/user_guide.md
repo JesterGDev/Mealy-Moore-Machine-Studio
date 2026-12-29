@@ -1,41 +1,93 @@
-# Mealy/Moore Machine Studio: User Guide (DRAFT)
+# Mealy/Moore Machine Studio: User Guide
 
-> **Draft status:** Sections marked **[TODO]** depend on the final UI and API and must be confirmed with the module owners before submission. Screenshots are placeholders until the application runs.
+> **Status:** The text below was checked against the application code on `main`. Items marked **[SCREENSHOT]** are image placeholders and must be filled with screenshots taken from the running application (see the list in `docs/evaluation.md`, section 7).
 
 ## 1. What is Mealy/Moore Machine Studio?
 
-Mealy/Moore Machine Studio is a web application for designing finite-state machines (FSMs). You can draw a machine, check that it is valid, simulate input sequences, convert between Mealy and Moore form, minimize it, generate C and Python code, and test that generated code behaves like the original machine.
+Mealy/Moore Machine Studio is a web application for designing finite-state machines (FSMs). You can draw a machine, check that it is valid, simulate input sequences, convert between Mealy and Moore form, minimize it, combine two machines, generate C and Python code, and test that the generated code behaves like the original machine.
 
 **Mealy vs Moore in one line:** in a Mealy machine the output is produced by a *transition*; in a Moore machine the output is produced by a *state*.
 
+The application has two parts: a Python backend (FastAPI) that does the work, and a React frontend that you use in the browser. Both must be running.
+
 ## 2. Requirements and starting the application
 
-**[TODO: confirm exact commands with Dawar (backend) and Rubab (frontend)]**
+You need:
 
-- Python 3.11+, Node.js 18+, and GCC or Clang (for compiling generated C code).
-- Start the backend (FastAPI), then the frontend (Vite), and open the address shown in the terminal.
+- Python 3.11 or newer
+- Node.js 18 or newer
+- GCC or Clang, only if you want to run tests on generated **C** code (Python and Reference targets do not need it)
 
-*Screenshot placeholder: application home screen.*
+### Start the backend (first terminal)
 
-## 3. Creating a machine
+Windows (Command Prompt):
 
-1. Choose the machine type: **Mealy** or **Moore**.
-2. Add states. Give each state an id (for example `S0`) and a name.
-3. Mark one state as the **initial state**.
-4. Define the **input** and **output** alphabets.
-5. Add transitions: pick the source state, the input symbol and the target state.
-   - **Mealy:** also choose the output of the transition.
-   - **Moore:** instead, choose the output of each *state*.
+```
+cd backend
+python -m venv .venv
+.venv\Scripts\activate
+python -m pip install -e ".[dev]"
+set PYTHONPATH=.
+python -m uvicorn app.main:app --reload --port 8000
+```
 
-Rules: symbols have no spaces and are case-sensitive. Every state needs exactly one transition for every input (see section 5).
+macOS / Linux:
 
-*Screenshot placeholder: editor canvas with a small machine.*
+```
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+PYTHONPATH=. uvicorn app.main:app --reload --port 8000
+```
 
-## 4. Saving and loading (JSON)
+Check that it works by opening `http://127.0.0.1:8000/api/health` in the browser. It should answer with `"status": "ok"`.
 
-Machines are saved as JSON files and can be loaded again later. Ready-made machines are in the `examples/` folder (see `examples/README.md`).
+### Start the frontend (second terminal)
 
-A minimal Mealy machine:
+```
+cd frontend
+npm install
+npm run dev
+```
+
+Open the address shown in the terminal, normally `http://localhost:5173`. The frontend sends its requests to the backend on port 8000 automatically, so the backend must stay running.
+
+**[SCREENSHOT 1: application home screen]**
+
+## 3. The screen
+
+The window has a header and three columns:
+
+- **Header:** `New`, `Open JSON`, `Save JSON`, and the title of the application.
+- **Left column (editor):** the machine's settings: *Machine* (type and initial state), *Inputs*, *Outputs*, *States* and *Transitions*.
+- **Middle (canvas):** the machine drawn as a graph. States can be dragged to new positions.
+- **Right column (operations):** *Check and simulate*, *Transform*, *Code generation* and *Conformance testing*, with the results shown below them.
+
+When the application starts it shows a small example machine (a Mealy "Simple Vending Machine").
+
+## 4. Creating a machine
+
+1. Click **New** to start an empty machine, then choose its **Type** (Mealy or Moore) in the *Machine* section.
+2. Add **Inputs** and **Outputs**: type a symbol into the *new symbol* box and click **Add**. Spaces in a symbol are replaced by `_`. Click a symbol (it shows `×`) to remove it.
+3. Click **Add state** for each state. Every state has an id (`S0`, `S1`, ...) and a name. For a **Moore** machine, also choose the state's output.
+4. Choose the **Initial** state in the *Machine* section.
+5. Add transitions in either of two ways:
+   - Click **Add transition** in the *Transitions* section and choose the source state, input and target state. For a **Mealy** machine also choose the transition's output.
+   - Drag a line from one state to another on the canvas. The new transition uses the first input that the source state has no transition for yet.
+6. Use `×` next to a state or transition to delete it.
+
+Rules: symbols are case-sensitive and have no spaces. Every state needs exactly one transition for every input (see section 6).
+
+**[SCREENSHOT 2: Mealy machine drawn in the editor]**  
+**[SCREENSHOT 3: Moore machine drawn in the editor]**
+
+## 5. Saving and loading (JSON)
+
+- **Save JSON** downloads the machine as a `.json` file. The file name comes from the machine's name (for example `turnstile.json`).
+- **Open JSON** loads a machine from a file. If the file is not a machine in the shared format the header shows *"Could not open <file>: This file is not a machine in the shared format."*
+
+Ready-made machines are in the `examples/` folder (see `examples/README.md`). A minimal Mealy machine looks like this:
 
 ```json
 {
@@ -55,81 +107,99 @@ A minimal Mealy machine:
 }
 ```
 
-For a Moore machine, each state has an `"output"` field and transitions have no `"output"`. The full format is in `docs/fsm-json-schema.md`.
+For a Moore machine each state has an `"output"` field and transitions have no `"output"`. The full format is in `docs/fsm-json-schema.md`.
 
-## 5. Validating a machine
+## 6. Validating a machine
 
-Validation checks that the machine is well formed:
+Click **Validate** (*Check and simulate*). The result starts with a summary such as **Valid · deterministic · complete**, followed by errors (red) and warnings (orange).
 
-- **Structure:** the initial state exists, and all transitions use known states, inputs and outputs.
-- **Determinism:** no state has two transitions for the same input.
-- **Completeness:** every state has a transition for every input.
+- **Errors** make the machine unusable. Examples: an initial state that does not exist, a transition without an output (Mealy), a state without an output (Moore), or **nondeterminism**.
+- **Warnings** do not block you. The most important one is **incompleteness**: a state with no transition for some input. The machine is still *Valid*, but the summary says *incomplete*. Unreachable states and unused outputs are also reported as warnings.
 
-Errors are reported instead of being silently fixed. Fix them in the editor and validate again.
+Typical messages:
 
-**[TODO: describe the exact error messages and where they appear in the UI.]**
+| Message | Meaning and fix |
+|---|---|
+| `Nondeterministic: state 'S0' has more than one transition on input 'coin' ...` | Two transitions have the same source state and input. Delete one. |
+| `initial_state 'S9' does not match any state id.` | Choose an existing state as the **Initial** state. |
+| `Incomplete: state 'S1' has no transition for input(s): push.` | Add a transition for that state and input. Required before generating W/Wp tests. |
+| `Output 'pass' is declared but never used.` | Warning only. Remove the output or use it. |
 
-## 6. Simulating input sequences
+**[SCREENSHOT 4: validation result with an error or warning]**
 
-Enter a sequence of inputs, for example `coin, push`, and run the simulation. The result lists the visited states and the outputs.
+## 7. Simulating input sequences
+
+Type inputs into the box in *Check and simulate*, separated by spaces or commas (for example `coin push`), and click **Simulate**. The result shows the initial output (Moore only), a table with the **Input**, the **State reached** and the **Output** of every step, and the **Final state**.
 
 For *n* inputs:
 
-- The list of states has *n* + 1 entries (it starts with the initial state).
-- **Mealy:** `initial_output` is empty and there are *n* outputs (one per transition).
-- **Moore:** `initial_output` is the output of the initial state, and there are *n* outputs (the output of each state reached).
+- **Mealy:** there is no initial output and there are *n* outputs, one per transition.
+- **Moore:** the initial output is the output of the initial state, and there are *n* outputs, the output of each state reached.
 
-Example (Turnstile, inputs `coin, push`): states `S0, S1, S0`, outputs `unlock, pass`.
+Example (Turnstile, inputs `coin push`): outputs `unlock`, `pass`. If an input is not in the machine's alphabet the result shows an error such as *Input #2 'kick' is not in the machine's input alphabet.* You can compare simulation results with the expected traces in `examples/*/<name>.traces.json`.
 
-You can compare simulator results with the expected traces in `examples/*/<name>.traces.json`.
+**[SCREENSHOT 5: simulation result]**
 
-*Screenshot placeholder: simulation result.*
+## 8. Transform: minimize, convert, compose
 
-## 7. Converting and minimizing
+All three are in the *Transform* section. After each one, click **Open in editor** to load the resulting machine; you can then save it.
 
-- **Mealy ↔ Moore conversion** produces an equivalent machine of the other type. Conversion usually changes the number of states.
-- **Minimization** merges states that behave identically (partition refinement) and reports the number of states before and after.
-- **Composition** combines two machines that run together.
+- **Minimize** merges states that behave identically and shows *States: before → after*. Unreachable states are removed first. A machine that is already minimal shows the same number twice (all six controller examples are already minimal).
+- **Convert to Moore / Convert to Mealy** produces an equivalent machine of the other type (the button shows the opposite of the current type). Mealy to Moore usually needs more states, because each state is split by the output it is entered with. Moore to Mealy keeps the number of states. A Moore machine has an output before any input and a Mealy machine does not, so the Mealy-to-Moore result uses a placeholder initial output (the first declared output).
+- **Compose with file…** combines the current machine with a second machine you choose from a `.json` file. Both machines receive every input at the same time, and each output is written as `<outputA>|<outputB>`. The two machines must be valid, of the same type and have the same input alphabet, otherwise the result lists every incompatibility.
 
-**[TODO: confirm button names and result display with Minahil and Rubab.]**
+**[SCREENSHOT 6: minimization result (before and after)]**
 
-*Screenshot placeholder: minimization result (original vs minimized states).*
+## 9. Generating code
 
-## 8. Generating code
+In *Code generation* choose a language and click **Generate**:
 
-You can generate an implementation of the machine as:
+- **C** with style **switch** (logic written with `switch` statements) or **table** (logic stored in a transition table). Files: `<name>_switch.c` or `<name>_table.c`.
+- **Python**. File: `<name>.py`.
 
-- **C, switch-based:** the logic is written with `switch` statements.
-- **C, table-based:** the logic is stored in a transition table.
-- **Python.**
+The generated code is shown on the page, and **Download <file>** saves it. The generated C file includes a small test program so it can be compiled and run on its own.
 
-The generated code starts in the initial state and steps once per input.
+**[SCREENSHOT 7: generated C code]**
 
-**[TODO: confirm output file names and how to download the code with Dawar.]**
+## 10. Testing an implementation
 
-## 9. Testing an implementation
+The *Conformance testing* section creates test suites and runs them against the machine or its generated code. It works in two steps.
 
-The studio generates test suites and runs them against the generated code:
+**Step 1: generate tests.** Choose a method and click **Generate tests**:
 
-- **W-method** and **Wp-method:** systematic test suites. They take an extra-state bound *k* (the number of extra states the implementation may have compared with the specification).
-- **Random testing:** random input sequences from a fixed seed, so results are repeatable.
-- **Mutants:** deliberately faulty versions of a machine (50 in total over the six controllers). The number of mutants a suite detects measures how good the suite is.
+- **W-method** and **Wp-method:** systematic test suites. They have one setting, **Extra states**, the number of extra states the implementation may have compared with the specification (the bound *k*; start with 0 or 1). The machine must be valid, complete and minimal; otherwise a message tells you what to fix (for example, run **Minimize** first).
+- **Random:** random input sequences with the settings **Tests** (default 20), **Max length** (default 10) and **Seed** (default 42). The same seed always gives the same tests.
 
-Each test is run from the initial state (the implementation is reset before every test).
+The result lists the number of tests and every test as `T001: inputs → expected outputs`.
 
-**[TODO: describe how to start a test run and read the results; add the numbers from the evaluation tables.]**
+**Step 2: run tests.** Choose a target and click **Run tests** (it stays disabled until tests exist, and tests become invalid when you change the machine):
 
-## 10. Example controllers
+| Target | What is tested |
+|---|---|
+| Reference | The reference simulator |
+| Python | The generated Python code |
+| C switch / C table | The generated C code, compiled with GCC or Clang |
 
-Six controllers are provided (3 Mealy, 3 Moore): Turnstile, Sequence Detector 101, Coffee Machine, Traffic Light, Automatic Door Controller and Keypad Lock. See `docs/controller_examples.md` for diagrams, tables and expected traces.
+The result shows **N passed, M failed** and a table with *Test*, *Result* (pass or fail) and *Details* for each test. Each test starts from the initial state.
 
-## 11. Troubleshooting
+For the measured effectiveness of these suites on mutants (faulty versions of the six controllers) see `docs/evaluation.md`. In short, W and Wp found 47 of 50 mutants at k = 0 and all 50 at k = 1.
+
+**[SCREENSHOT 8: conformance test result]**
+
+## 11. Example controllers
+
+Six controllers are provided (3 Mealy, 3 Moore): Turnstile, Sequence Detector 101, Coffee Machine, Traffic Light, Automatic Door Controller and Keypad Lock. Load any of them with **Open JSON**. See `docs/controller_examples.md` for diagrams, tables and expected traces.
+
+## 12. Troubleshooting
 
 | Problem | What to check |
 |---|---|
-| Validation says a transition is missing | The machine is not complete: add a transition for every state and input. |
-| Validation says a transition is duplicated | Two transitions have the same source state and input. Remove one. |
-| The file will not load | Check the JSON syntax (missing comma or bracket) and that `"version": 1` is present. |
-| C code does not compile or run | Check that GCC or Clang is installed and on your PATH. |
-
-**[TODO: add real error messages once the application is running.]**
+| Buttons show an error like "Failed to fetch" or nothing happens | The backend is not running. Start it (section 2) and keep its terminal open. |
+| *Could not open ...: This file is not a machine in the shared format.* | The file is not a machine JSON. Check the file and that it has `type`, `inputs`, `outputs`, `states` and `transitions`. |
+| Validation says a state is incomplete | Add the missing transition. Complete machines are needed for W/Wp tests. |
+| Validation says nondeterministic | Remove the duplicate transition (same source state and input). |
+| Generate tests refuses the machine | The machine must be complete and minimal. Fix validation warnings and click **Minimize**. |
+| **Run tests** is disabled | Click **Generate tests** first, and do it again after changing the machine. |
+| C targets fail or report a compiler error | Install GCC or Clang and make sure it is on your PATH. Python and Reference targets work without it. |
+| `pip.exe` or `uvicorn.exe` is blocked on Windows | Run them through Python instead: `python -m pip ...` and `python -m uvicorn ...`. |
+| `node` or `git` is "not recognized" after installing | Close the terminal (or VS Code) and open a new one. |
