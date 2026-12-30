@@ -306,7 +306,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for copy-paste Git commands.
 | Member | Assigned Area / Folder(s) | Key Responsibilities |
 | --- | --- | --- |
 | **Dawar Shaheer** | Root, `docs/`, `backend/app/api/`, `backend/app/models/`, `backend/app/codegen/`, `backend/app/runtime/` | Project management, architecture, shared interfaces, C (switch & table) and Python codegen, C compile/run harness, FastAPI integration |
-| **Minahil Saeed** | `backend/app/fsm_core/` | FSM data structures, validation (determinism/completeness), simulation, Mealy/Moore conversion, partition-refinement minimization, synchronous composition |
+| **Manahil Saeed** | `backend/app/fsm_core/` | FSM data structures, validation (determinism/completeness), simulation, Mealy/Moore conversion, partition-refinement minimization, synchronous composition |
 | **Rubab Naz** | `frontend/` | React + TypeScript + Vite UI, React Flow graphical FSM editor, JSON save/load, backend API integration |
 | **Talha Khan** | `backend/app/conformance/` | W-method, Wp-method, seeded random testing, 50 distinct mutants, fault detection comparison |
 | **Qadeer** | `examples/`, `docs/controller_examples.md`, `docs/user_guide.md`, `docs/evaluation.md` | Six realistic controller examples (Mealy & Moore), expected traces, evaluation tables, user guide |
@@ -326,7 +326,7 @@ Measured results across all six controller examples (`turnstile`, `sequence_dete
 ## 16. Contributors
 
 - **Dawar Shaheer** — Project Manager / Architecture / Backend API, Codegen & Runtime
-- **Minahil Saeed** — FSM Core Algorithms
+- **Manahil Saeed** — FSM Core Algorithms
 - **Rubab Naz** — Frontend & Graphical Editor
 - **Talha Khan** — Conformance & Mutation Testing
 - **Qadeer** — Controller Examples & Documentation
