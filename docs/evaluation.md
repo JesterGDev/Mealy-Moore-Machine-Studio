@@ -165,14 +165,25 @@ Result: all 18 traces match.
 
 ## 7. Screenshots (Qadeer + Rubab + Dawar)
 
-Pending: take these from the working application, not from mock-ups.
+All screenshots were taken from the running application (frontend on port 5173, backend on port 8000) and are stored in `docs/screenshots/`.
 
-| # | What to capture | Status |
-|---|---|---|
-| 1 | Editor with a Mealy controller drawn | pending (Rubab) |
-| 2 | Editor with a Moore controller drawn | pending (Rubab) |
-| 3 | Validation error message | pending |
-| 4 | Simulation result | pending |
-| 5 | Minimization result (before/after) | pending |
-| 6 | Generated C code | pending (Dawar) |
-| 7 | Conformance test result | pending (Talha) |
+| # | What it shows | Machine | File |
+|---|---|---|---|
+| 1 | Editor with a Mealy controller drawn | Turnstile | `01_mealy_editor.png` |
+| 2 | Editor with a Moore controller drawn | Traffic Light | `02_moore_editor.png` |
+| 3 | Validation error (nondeterministic transition) | Turnstile with one extra transition | `03_validation_error.png` |
+| 4 | Simulation result for `coin push` | Turnstile | `04_simulation.png` |
+| 5 | Minimization result (States: 2 → 2) | Turnstile | `05_minimize.png` |
+| 6 | Generated C code (switch style) | Turnstile (minimized) | `06_generated_c.png` |
+
+![Mealy editor](screenshots/01_mealy_editor.png)
+
+![Moore editor](screenshots/02_moore_editor.png)
+
+![Validation error](screenshots/03_validation_error.png)
+
+![Simulation](screenshots/04_simulation.png)
+
+![Minimization](screenshots/05_minimize.png)
+
+![Generated C code](screenshots/06_generated_c.png)

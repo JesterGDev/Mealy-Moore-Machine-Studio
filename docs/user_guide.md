@@ -1,6 +1,6 @@
 # Mealy/Moore Machine Studio: User Guide
 
-> **Status:** The text below was checked against the application code on `main`. Items marked **[SCREENSHOT]** are image placeholders and must be filled with screenshots taken from the running application (see the list in `docs/evaluation.md`, section 7).
+> **Status:** The text below was checked against the application code on `main`. Screenshots in this guide were taken from the running application and are stored in `docs/screenshots/`.
 
 ## 1. What is Mealy/Moore Machine Studio?
 
@@ -53,7 +53,7 @@ npm run dev
 
 Open the address shown in the terminal, normally `http://localhost:5173`. The frontend sends its requests to the backend on port 8000 automatically, so the backend must stay running.
 
-**[SCREENSHOT 1: application home screen]**
+![Application with a machine loaded](screenshots/01_mealy_editor.png)
 
 ## 3. The screen
 
@@ -79,8 +79,8 @@ When the application starts it shows a small example machine (a Mealy "Simple Ve
 
 Rules: symbols are case-sensitive and have no spaces. Every state needs exactly one transition for every input (see section 6).
 
-**[SCREENSHOT 2: Mealy machine drawn in the editor]**  
-**[SCREENSHOT 3: Moore machine drawn in the editor]**
+![Mealy machine (Turnstile) in the editor](screenshots/01_mealy_editor.png)  
+![Moore machine (Traffic Light) in the editor](screenshots/02_moore_editor.png)
 
 ## 5. Saving and loading (JSON)
 
@@ -125,7 +125,7 @@ Typical messages:
 | `Incomplete: state 'S1' has no transition for input(s): push.` | Add a transition for that state and input. Required before generating W/Wp tests. |
 | `Output 'pass' is declared but never used.` | Warning only. Remove the output or use it. |
 
-**[SCREENSHOT 4: validation result with an error or warning]**
+![Validation error for a nondeterministic machine](screenshots/03_validation_error.png)
 
 ## 7. Simulating input sequences
 
@@ -138,7 +138,7 @@ For *n* inputs:
 
 Example (Turnstile, inputs `coin push`): outputs `unlock`, `pass`. If an input is not in the machine's alphabet the result shows an error such as *Input #2 'kick' is not in the machine's input alphabet.* You can compare simulation results with the expected traces in `examples/*/<name>.traces.json`.
 
-**[SCREENSHOT 5: simulation result]**
+![Simulation result for the input coin push](screenshots/04_simulation.png)
 
 ## 8. Transform: minimize, convert, compose
 
@@ -148,7 +148,7 @@ All three are in the *Transform* section. After each one, click **Open in editor
 - **Convert to Moore / Convert to Mealy** produces an equivalent machine of the other type (the button shows the opposite of the current type). Mealy to Moore usually needs more states, because each state is split by the output it is entered with. Moore to Mealy keeps the number of states. A Moore machine has an output before any input and a Mealy machine does not, so the Mealy-to-Moore result uses a placeholder initial output (the first declared output).
 - **Compose with file…** combines the current machine with a second machine you choose from a `.json` file. Both machines receive every input at the same time, and each output is written as `<outputA>|<outputB>`. The two machines must be valid, of the same type and have the same input alphabet, otherwise the result lists every incompatibility.
 
-**[SCREENSHOT 6: minimization result (before and after)]**
+![Minimization result](screenshots/05_minimize.png)
 
 ## 9. Generating code
 
@@ -159,7 +159,7 @@ In *Code generation* choose a language and click **Generate**:
 
 The generated code is shown on the page, and **Download <file>** saves it. The generated C file includes a small test program so it can be compiled and run on its own.
 
-**[SCREENSHOT 7: generated C code]**
+![Generated C code](screenshots/06_generated_c.png)
 
 ## 10. Testing an implementation
 
@@ -184,7 +184,6 @@ The result shows **N passed, M failed** and a table with *Test*, *Result* (pass 
 
 For the measured effectiveness of these suites on mutants (faulty versions of the six controllers) see `docs/evaluation.md`. In short, W and Wp found 47 of 50 mutants at k = 0 and all 50 at k = 1.
 
-**[SCREENSHOT 8: conformance test result]**
 
 ## 11. Example controllers
 
