@@ -1,6 +1,8 @@
-# Evaluation
+# Evaluation (DRAFT)
 
-> **Rule:** only measured results go into these tables. Nothing here is estimated. Sections 1–6 contain measured outputs from the working modules; Section 7 lists screenshots to capture from the running browser UI before submission.
+> **Rule:** only measured results go into these tables. Cells marked **pending** are waiting for the module owner's real output. Nothing here is estimated.
+
+Status key: **filled** = value available now; **pending (owner)** = waiting for that person's results.
 
 ## 1. Original vs minimized state counts (Minahil + Qadeer)
 
@@ -32,21 +34,16 @@ Measured with Minahil's `convert_machine` (`fsm_core`, main at commit d520e96). 
 
 ## 3. Switch-based vs table-based C code (Dawar)
 
-Measured with `PYTHONPATH=. python -m app.codegen.benchmark ../examples --repeats 50 --markdown` (`app.codegen.generate_c` + `app.runtime.runner`).
+Pending (Dawar): needs `app.runtime` and the C generators. Same test inputs must be used for both.
 
-- **Environment:** `Linux 7.3.8-1-cachyos (x86_64)`, CPU `AMD Ryzen 3 3250U with Radeon Graphics`, compiler `gcc (GCC) 16.2.1 20261122` (`-O2 -std=c11 -Wall -Wextra`), Python `3.14.10`.
-- **Test inputs:** Each controller's `W (k=1)` conformance suite (per-test reset, identical inputs for both styles, 100% pass rate against reference outputs) averaged over 50 suite runs.
-
-| Controller | Tests (inputs) | Switch: code size | Table: code size | Switch: run time (per suite) | Table: run time (per suite) | Match |
-|---|---:|---:|---:|---:|---:|---|
-| Turnstile | 6 (22) | 4935 B (125 lines) | 4907 B (123 lines) | 0.63 ms | 0.55 ms | Yes (6/6) |
-| Sequence Detector 101 | 16 (76) | 5125 B (132 lines) | 4937 B (125 lines) | 1.86 ms | 1.99 ms | Yes (16/16) |
-| Coffee Machine | 21 (87) | 5296 B (135 lines) | 5003 B (125 lines) | 2.25 ms | 2.28 ms | Yes (21/21) |
-| Traffic Light | 8 (26) | 5293 B (132 lines) | 4983 B (124 lines) | 0.63 ms | 0.67 ms | Yes (8/8) |
-| Automatic Door Controller | 27 (99) | 5802 B (143 lines) | 5090 B (126 lines) | 2.60 ms | 2.79 ms | Yes (27/27) |
-| Keypad Lock | 8 (34) | 5293 B (132 lines) | 4983 B (124 lines) | 0.84 ms | 0.91 ms | Yes (8/8) |
-
-Both C styles produce identical outputs to the reference simulator across every test case. Table-based C code is consistently more compact (4,907–5,090 B) than switch-based C code (4,935–5,802 B), especially as the state/transition count grows (e.g., Automatic Door Controller: 126 vs 143 lines). Execution times per suite are within ~0.2 ms of each other and are dominated by JSON-lines stdio IPC with the Python test harness.
+| Controller | Switch: code size | Table: code size | Switch: run time | Table: run time |
+|---|---|---|---|---|
+| Turnstile | pending (Dawar) | pending (Dawar) | pending (Dawar) | pending (Dawar) |
+| Sequence Detector 101 | pending (Dawar) | pending (Dawar) | pending (Dawar) | pending (Dawar) |
+| Coffee Machine | pending (Dawar) | pending (Dawar) | pending (Dawar) | pending (Dawar) |
+| Traffic Light | pending (Dawar) | pending (Dawar) | pending (Dawar) | pending (Dawar) |
+| Automatic Door Controller | pending (Dawar) | pending (Dawar) | pending (Dawar) | pending (Dawar) |
+| Keypad Lock | pending (Dawar) | pending (Dawar) | pending (Dawar) | pending (Dawar) |
 
 ## 4. W-method vs Wp-method vs random testing (Talha)
 
